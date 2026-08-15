@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>垃圾摇滚 · 风格档案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --c1:#E94534;--c2:#C8CDD6;--c3:#FF8A2B;--bg:#0A0708;--bg2:#140E10;
+ --ink:#F2F4F9;--muted:#98A1B4;--line:rgba(255,255,255,.10);
+ --card:rgba(255,255,255,.045);--display:'Bebas Neue';
+}
+
+/* ===== 留言板 / 修改意见 ===== */
+#board{padding:64px 0 30px;background:linear-gradient(180deg,transparent,var(--bg2))}
+#board .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+#board .sec-head{text-align:center;margin-bottom:22px}
+#board .sec-head .en{font-family:var(--display);letter-spacing:3px;color:var(--c3);font-size:15px}
+#board .sec-head h2{font-size:clamp(26px,4vw,38px);margin:4px 0 8px}
+#board .sec-head p{color:var(--muted);font-size:14px}
+#board .board-note{color:var(--muted);font-size:13px;text-align:center;max-width:660px;margin:-8px auto 22px}
+.board-form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:26px;backdrop-filter:blur(8px)}
+.board-form .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.board-form .fld{flex:1;min-width:160px;display:flex;flex-direction:column;gap:6px}
+.board-form label{font-size:12.5px;color:var(--muted);letter-spacing:.5px}
+.board-form input,.board-form select,.board-form textarea{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:inherit;font-size:14px;padding:10px 12px;transition:.2s}
+.board-form input:focus,.board-form select:focus,.board-form textarea:focus{outline:none;border-color:var(--c3);box-shadow:0 0 0 2px rgba(255,138,43,.18)}
+.board-form textarea{resize:vertical;min-height:92px;line-height:1.6}
+.board-form .actions{display:flex;align-items:center;gap:12px;margin-top:4px;flex-wrap:wrap}
+.btn-sub{background:linear-gradient(90deg,var(--c1),var(--c3));color:#fff;border:none;border-radius:999px;padding:11px 26px;font-size:14.5px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:.25s;box-shadow:0 0 18px rgba(233,69,52,.35)}
+.btn-sub:hover{transform:translateY(-2px);box-shadow:0 0 26px rgba(233,69,52,.55)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:10px 20px;font-size:13px;cursor:pointer;transition:.2s}
+.btn-ghost:hover{color:var(--c3);border-color:var(--c3)}
+.board-count{margin-left:auto;color:var(--muted);font-size:13px;letter-spacing:1px}
+.board-count b{color:var(--c3)}
+.cmt-empty{text-align:center;color:var(--muted);font-size:14px;padding:30px;background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.cmt{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;transition:.3s}
+.cmt:hover{border-color:var(--c1)}
+.cmt .av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:conic-gradient(from 0deg,var(--c1),var(--c3),var(--c1));display:flex;align-items:center;justify-content:center;font-weight:700;color:#0A0708}
+.cmt .body{flex:1;min-width:0}
+.cmt .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cmt .nick{font-weight:700;font-size:14.5px}
+.cmt .badge{font-size:11px;letter-spacing:.5px;padding:2px 9px;border-radius:999px;background:rgba(255,138,43,.14);color:var(--c3);border:1px solid rgba(255,138,43,.3)}
+.cmt .time{color:var(--muted);font-size:12px}
+.cmt .txt{margin-top:7px;font-size:14.5px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.cmt .del{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;transition:.2s}
+.cmt .del:hover{color:var(--c1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.75;overflow-x:hidden;
+ font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;
+ -webkit-font-smoothing:antialiased}
+::selection{background:var(--c1);color:#000}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+ background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.05),transparent 55%),
+ radial-gradient(ellipse at 85% 8%,rgba(255,255,255,.035),transparent 50%)}
+
+/* ---- 进度条 & 导航 ---- */
+#bar{position:fixed;left:0;top:0;height:3px;width:0;z-index:120;
+ background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));box-shadow:0 0 14px var(--c1)}
+nav{position:fixed;left:0;right:0;top:0;z-index:110;display:flex;align-items:center;
+ justify-content:space-between;gap:16px;padding:14px 26px;transition:.35s;
+ border-bottom:1px solid transparent}
+nav.solid{background:rgba(8,9,14,.72);backdrop-filter:blur(18px);border-bottom-color:var(--line)}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+nav .dot{width:9px;height:9px;border-radius:50%;background:var(--c1);box-shadow:0 0 12px var(--c1)}
+nav .links{display:flex;gap:22px;align-items:center;font-size:13.5px}
+nav a{color:var(--muted);text-decoration:none;transition:.25s;position:relative}
+nav a:hover{color:var(--ink)}
+nav a::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:1.5px;
+ background:var(--c1);transition:.25s}
+nav a:hover::after{width:100%}
+nav .back{border:1px solid var(--line);padding:7px 15px;border-radius:999px;color:var(--ink);font-size:13px}
+nav .back:hover{border-color:var(--c1);box-shadow:0 0 22px -6px var(--c1)}
+nav .back::after{display:none}
+@media(max-width:820px){nav .links{display:none}}
+
+/* ---- Hero ---- */
+header{position:relative;min-height:100svh;display:grid;place-items:center;
+ overflow:hidden;isolation:isolate;text-align:center;padding:110px 22px 130px}
+.art{position:absolute;inset:0;z-index:0}
+header::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 26%,transparent 62%,var(--bg))}
+.hero{position:relative;z-index:3;max-width:1080px}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.34em;
+ text-transform:uppercase;color:var(--c1);border:1px solid var(--line);
+ background:rgba(255,255,255,.04);backdrop-filter:blur(8px);
+ padding:8px 18px;border-radius:999px;margin-bottom:30px}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--c1);
+ box-shadow:0 0 10px var(--c1);animation:pulse 2.2s infinite}
+h1{font-family:var(--display),'Noto Sans SC',serif;font-size:clamp(52px,13vw,168px);line-height:.92;
+ font-weight:700;letter-spacing:-.02em;
+ background:linear-gradient(115deg,#fff 8%,var(--c1) 42%,var(--c2) 74%,var(--c3) 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 40px rgba(0,0,0,.55))}
+.en{font-family:var(--display),sans-serif;font-size:clamp(13px,2.1vw,21px);letter-spacing:.52em;
+ text-transform:uppercase;color:var(--muted);margin-top:22px;padding-left:.5em}
+.motto{margin-top:26px;font-size:clamp(15px,2.1vw,20px);color:#D3D9E6;font-weight:300}
+.tagpills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.tagpills span{font-size:12.5px;color:var(--muted);border:1px solid var(--line);
+ padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.03)}
+.stats{display:flex;gap:clamp(24px,6vw,74px);justify-content:center;margin-top:52px;flex-wrap:wrap}
+.stat b{display:block;font-family:var(--display),sans-serif;font-size:clamp(30px,5vw,50px);
+ line-height:1;color:var(--c1);font-weight:700}
+.stat span{font-size:11.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+#viz{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px;z-index:2;opacity:.75}
+.cue{position:absolute;left:50%;bottom:26px;translate:-50% 0;z-index:4;color:var(--muted);
+ font-size:11px;letter-spacing:.28em;animation:bob 2.6s ease-in-out infinite}
+
+/* ---- 通用区块 ---- */
+section{max-width:1180px;margin:0 auto;padding:clamp(70px,10vw,124px) 24px;position:relative;z-index:2}
+.sec-k{font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--c1);
+ display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sec-k::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--c1),transparent)}
+h2{font-family:var(--display),'Noto Sans SC',serif;font-size:clamp(29px,4.6vw,52px);
+ font-weight:700;letter-spacing:-.01em;margin-bottom:26px;line-height:1.15}
+.lead{font-size:clamp(16px,2vw,19.5px);color:#CBD2E0;font-weight:300;max-width:920px}
+.lead strong{color:var(--c1);font-weight:500}
+
+/* ---- overview 一句话说明 ---- */
+.def-wrap{display:grid;grid-template-columns:1.3fr .9fr;gap:24px;align-items:stretch;margin-top:10px}
+.def-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;backdrop-filter:blur(8px)}
+.def-card h3{font-family:var(--display);letter-spacing:3px;color:var(--c3);font-size:17px;margin-bottom:14px;font-weight:400}
+.def-card p{color:var(--ink);font-size:15.5px;line-height:1.85}
+.def-card p b{color:var(--c1);font-weight:600}
+.def-card p i{color:var(--c3);font-style:italic}
+.def-card p+p{margin-top:14px}
+.def-coords{display:flex;flex-direction:column;gap:14px}
+.def-coord{background:linear-gradient(135deg,rgba(233,69,52,.16),rgba(255,138,43,.12));border:1px solid var(--line);border-radius:14px;padding:15px 18px}
+.def-coord b{color:var(--c3);font-family:var(--display);letter-spacing:2px;font-size:15px;font-weight:400}
+.def-coord span{display:block;color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.5}
+@media(max-width:760px){.def-wrap{grid-template-columns:1fr}}
+
+/* ---- 起源与历史 timeline ---- */
+.timeline{position:relative;margin-top:10px;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:10px;width:2px;
+  background:linear-gradient(180deg,var(--c1),var(--c3),transparent)}
+.tl{position:relative;padding:0 0 28px 24px}
+.tl:last-child{padding-bottom:0}
+.tl::before{content:"";position:absolute;left:-28px;top:3px;width:14px;height:14px;border-radius:50%;
+  background:var(--c1);box-shadow:0 0 0 4px rgba(233,69,52,.18)}
+.tl .yr{font-family:var(--display),sans-serif;font-size:24px;letter-spacing:1px;color:var(--c3);line-height:1}
+.tl h3{font-size:16.5px;margin:7px 0 6px;color:var(--ink);font-weight:600}
+.tl p{color:var(--muted);font-size:14px;line-height:1.75}
+@media(max-width:760px){.timeline{padding-left:22px}.tl{padding-left:18px}.tl::before{left:-22px}}
+
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.3,1),
+ transform .8s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---- 特点卡 ---- */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:18px;margin-top:12px}
+.fcard{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+ border-radius:18px;padding:30px 24px 26px;transition:.4s cubic-bezier(.2,.7,.3,1)}
+.fcard::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,var(--c1),transparent);opacity:.5}
+.fcard i{position:absolute;right:14px;top:2px;font-family:var(--display),sans-serif;
+ font-size:74px;font-style:normal;font-weight:700;color:rgba(255,255,255,.05);line-height:1}
+.fcard p{position:relative;font-size:15.5px;color:#DCE1EC}
+.fcard:hover{transform:translateY(-7px);border-color:var(--c1);
+ box-shadow:0 22px 60px -28px var(--c1),inset 0 0 60px -40px var(--c1)}
+
+/* ---- 声音元素 ---- */
+.icons{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.icons div{display:flex;align-items:center;gap:9px;background:var(--card);
+ border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:14px;transition:.3s}
+.icons div:hover{border-color:var(--c2);transform:translateY(-3px)}
+.icons em{font-style:normal;font-size:19px}
+
+/* ---- 子风格图鉴 ---- */
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.sub{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;
+ background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.018));
+ padding:28px 26px;transition:.45s cubic-bezier(.2,.7,.3,1)}
+.sub .no{position:absolute;right:16px;top:6px;font-family:var(--display),sans-serif;font-weight:700;
+ font-size:80px;line-height:1;color:rgba(255,255,255,.05)}
+.sub h3{font-family:var(--display),'Noto Sans SC',serif;font-size:23px;font-weight:700;
+ margin-bottom:3px;letter-spacing:.01em}
+.sub .sen{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--c2);margin-bottom:14px}
+.sub .sd{font-size:14.5px;color:#B9C1D2;font-weight:300}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12.5px;background:rgba(255,255,255,.05);border:1px solid var(--line);
+ border-radius:8px;padding:5px 11px;color:#CFD6E4;transition:.25s}
+.chip b{color:var(--c1);font-weight:500}
+.chip:hover{border-color:var(--c1);background:rgba(255,255,255,.09)}
+.sub::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+ background:linear-gradient(180deg,var(--c1),var(--c3));opacity:0;transition:.4s}
+.sub:hover{transform:translateY(-8px);border-color:rgba(255,255,255,.22);
+ box-shadow:0 30px 70px -34px var(--c1)}
+.sub:hover::after{opacity:1}
+
+/* ---- 曲目索引 ---- */
+.tracks{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.trow{display:grid;grid-template-columns:56px 1fr 1.3fr auto;gap:14px;align-items:center;
+ padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.055);transition:.25s;font-size:14.5px}
+.trow:last-child{border-bottom:0}
+.trow:hover{background:rgba(255,255,255,.05)}
+.trow .n{font-family:var(--display),sans-serif;color:var(--muted);font-size:13px}
+.trow .ar{color:var(--c1);font-weight:500}
+.trow .ti{color:#DDE2ED}
+.trow .tg{font-size:11.5px;color:var(--muted);border:1px solid var(--line);
+ border-radius:999px;padding:3px 11px;white-space:nowrap}
+@media(max-width:760px){.trow{grid-template-columns:34px 1fr;row-gap:4px}
+ .trow .tg{grid-column:2}}
+
+/* ---- 折叠 & 页脚 ---- */
+details{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 22px;margin-top:8px}
+summary{cursor:pointer;padding:18px 0;font-weight:500;list-style:none;display:flex;
+ justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--c1);font-size:22px}
+details[open] summary::after{content:"–"}
+details pre{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;
+ color:#AEB6C6;padding:0 0 22px;line-height:1.9;max-height:460px;overflow:auto}
+
+.cta{display:block;border:1px solid var(--line);border-radius:20px;padding:30px 28px;
+ background:linear-gradient(120deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+ text-decoration:none;color:inherit;transition:.4s;position:relative;overflow:hidden}
+.cta:hover{transform:translateY(-6px);border-color:var(--c1);box-shadow:0 28px 70px -34px var(--c1)}
+.cta .k{font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--c2)}
+.cta h3{font-family:var(--display),'Noto Sans SC',serif;font-size:26px;margin:8px 0 6px;font-weight:700}
+.cta p{color:var(--muted);font-size:14.5px}
+.cta span{position:absolute;right:26px;top:50%;translate:0 -50%;font-size:26px;color:var(--c1)}
+
+footer{border-top:1px solid var(--line);padding:44px 24px 60px;text-align:center;color:var(--muted);
+ font-size:13px;position:relative;z-index:2}
+footer a{color:var(--c1);text-decoration:none}
+footer .fbig{font-family:var(--display),'Noto Sans SC',serif;font-size:clamp(38px,9vw,110px);
+ font-weight:700;color:rgba(255,255,255,.045);line-height:1;margin-bottom:26px;letter-spacing:-.02em}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}
+ 33%{transform:translate(34px,-26px) scale(1.09)}66%{transform:translate(-26px,20px) scale(.94)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.r-grille{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.075) 1px,transparent 1.5px);
+ background-size:15px 15px;-webkit-mask:radial-gradient(ellipse at 50% 42%,#000,transparent 74%);
+ mask:radial-gradient(ellipse at 50% 42%,#000,transparent 74%)}
+.r-crack{position:absolute;inset:-20%;opacity:.30}
+.r-crack.c1{background:linear-gradient(103deg,transparent 47.6%,var(--c1) 49.2%,transparent 50.4%)}
+.r-crack.c2{background:linear-gradient(74deg,transparent 61.5%,var(--c3) 62.4%,transparent 63.2%);opacity:.20}
+.r-bolt{position:absolute;left:50%;top:44%;translate:-50% -50%;height:min(74vmin,620px);color:var(--c1);
+ filter:drop-shadow(0 0 46px rgba(233,69,52,.62));opacity:.30;animation:flash 5.5s steps(1,end) infinite}
+@keyframes flash{0%,88%{opacity:.30}90%{opacity:.72}92%{opacity:.22}94%{opacity:.66}96%,100%{opacity:.30}}
+.r-spark{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--c3);
+ box-shadow:0 0 12px var(--c3);animation:ember 7s linear infinite;opacity:0}
+.r-spark.p1{left:22%;bottom:6%}.r-spark.p2{left:41%;bottom:2%;animation-delay:-1.8s}
+.r-spark.p3{left:63%;bottom:9%;animation-delay:-3.4s}.r-spark.p4{left:78%;bottom:3%;animation-delay:-5s}
+.r-spark.p5{left:52%;bottom:12%;animation-delay:-6.2s}
+@keyframes ember{0%{opacity:0;transform:translateY(0) scale(.6)}12%{opacity:1}
+ 100%{opacity:0;transform:translateY(-340px) scale(1.5)}}
+
+  /* ===== 音频试听播放器（沿用 G-Funk 板式，配色沿用本页主题） ===== */
+  .audiolist{display:grid;gap:14px;max-width:780px;margin:0 auto}
+  .track{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 18px;transition:.2s}
+  .track:hover{border-color:rgba(255,138,43,.42)}
+  .track .play{flex:0 0 52px;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid var(--c3);background:transparent;color:var(--c3);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .track .play:hover{background:var(--c3);color:#0A0708;box-shadow:0 0 18px rgba(255,138,43,.55)}
+  .track .info{flex:1;min-width:0}
+  .track .tname{font-weight:700;font-size:15.5px;color:var(--ink)}
+  .track .tsub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .track .prog{flex:2;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;min-width:80px}
+  .track .bar{height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c3));transition:width .2s}
+  .track .time{flex:0 0 72px;text-align:right;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .track.missing{opacity:.55}
+  .track .missing-tag{color:var(--c3);font-size:11.5px}
+  #yours .spectrum{display:block;width:100%;height:104px;margin:4px auto 24px;
+    background:radial-gradient(130% 150% at 50% 0%,rgba(233,69,52,.12),rgba(0,0,0,0) 72%);
+    border:1px solid rgba(255,255,255,.07);border-radius:14px;touch-action:none}
+</style>
+</head>
+<body>
+<script>try{sessionStorage.setItem('gp_from_level4_v1','1');}catch(e){}</script>
+<div id="bar"></div>
+<nav id="nav">
+  <div class="brand"><span class="dot"></span>垃圾摇滚</div>
+  <div class="links">
+    <a href="#overview">概述</a><a href="#history">起源</a><a href="#feature">听感</a>
+    <a href="#yours">AI 曲目</a><a href="#subs">子风格</a><a href="#production">制作</a><a href="#labels">厂牌</a><a href="#artists">艺人</a><a href="#tracks">曲目</a><a href="#milestones">里程碑</a><a href="#legacy">传承</a><a href="#glossary">术语</a><a href="#board">留言</a>
+  </div>
+  <a class="back" href="#" onclick="event.preventDefault();history.length>1?history.back():location.href='../音乐风格总览.html'">← 返回</a>
+</nav>
+
+<header>
+  
+<div class="art">
+  <div class="r-grille"></div>
+  <div class="r-crack c1"></div><div class="r-crack c2"></div>
+  <div class="parallax" data-depth="26">
+    <svg class="r-bolt" viewBox="0 0 200 380" aria-hidden="true">
+      <polygon points="118,0 36,208 96,208 60,380 176,150 108,150 158,0" fill="currentColor"/>
+    </svg>
+  </div>
+  <div class="r-spark p1"></div><div class="r-spark p2"></div><div class="r-spark p3"></div>
+  <div class="r-spark p4"></div><div class="r-spark p5"></div>
+</div>
+
+  <canvas id="viz"></canvas>
+  <div class="hero">
+    <div class="kicker"><i></i>B 站视频《一个视频听懂音乐风格》 · 摇滚大类 · 垃圾摇滚（1990s Seattle）</div>
+    <h1>垃圾摇滚</h1>
+    <div class="en">Grunge</div>
+    <p class="motto">把音量推到头</p>
+    <div class="tagpills"><span>失真</span><span>力量</span><span>反骨</span></div>
+    <div class="stats">
+      <div class="stat"><b data-count="4">0</b><span>子风格</span></div>
+      <div class="stat"><b data-count="8">0</b><span>代表曲目</span></div>
+      <div class="stat"><b data-count="6">0</b><span>核心特征</span></div>
+    </div>
+  </div>
+  <div class="cue">SCROLL</div>
+</header>
+
+<section id="overview" class="reveal">
+  <div class="sec-k">01 / OVERVIEW</div>
+  <h2>一句话说明</h2>
+  <div class="def-wrap">
+    <div class="def-card">
+      <h3>说明 / IN A SENTENCE</h3>
+      <p><b>垃圾摇滚（Grunge）</b>，又称&quot;西雅图之声&quot;（Seattle Sound），是 1980 年代末至 1990 年代初在美国华盛顿州<b>西雅图</b>兴起的<b>摇滚子风格</b>——它把朋克的 raw 能量、独立摇滚的 lo-fi 美学与重金属的失真重量揉成一体，用由静到噪的动态唱出一代青年的倦怠与反叛。</p>
+    </div>
+    <div class="def-coords">
+      <div class="def-coord"><b>听感坐标</b><span>失真 · 反骨 · 由静到噪 · 倦怠</span></div>
+      <div class="def-coord"><b>速度</b><span>约 90–120 BPM（快慢随情绪起伏）</span></div>
+      <div class="def-coord"><b>起源地</b><span>美国华盛顿州 · 西雅图</span></div>
+      <div class="def-coord"><b>巅峰期</b><span>1991–1994</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="history" class="reveal">
+  <div class="sec-k">ORIGIN / HISTORY</div>
+  <h2>起源与历史</h2>
+  <p class="lead" style="margin-bottom:34px">垃圾摇滚并非一夜爆红，而是在西雅图潮湿、孤立、经济低迷的地下场景里慢慢发酵出来的。1980 年代末，独立厂牌 Sub Pop 把一批&quot;脏、慢、不修边幅&quot;的乐队推到台前，用 lo-fi 美学对抗当时的华丽金属（Hair Metal）与光亮流行。</p>
+  <div class="timeline">
+    <div class="tl"><div class="yr">1988</div><h3>Sub Pop 与&quot;西雅图之声&quot;成形</h3><p>Bruce Pavitt 与 Jonathan Poneman 创立 Sub Pop；Mudhoney（由 Green River 残部组建）发表《Touch Me I'm Sick》，以泥浆般失真 + 慵懒律动奠定模板。&quot;Grunge&quot; 一词正出自 Mudhoney 的 Mark Arm，用来调侃这种&quot;脏声音&quot;。</p></div>
+    <div class="tl"><div class="yr">1990</div><h3>地下蓄势</h3><p>Soundgarden、Melvins、Screaming Trees 与早期 Nirvana 在西雅图俱乐部和厂牌合辑里积累口碑；Sub Pop 的 &quot;Loser&quot; 美学把反主流姿态做成标签。</p></div>
+    <div class="tl"><div class="yr">1991</div><h3>引爆主流</h3><p>Nirvana《Nevermind》（DGC，9 月）横空出世，单曲《Smells Like Teen Spirit》席卷电台与 MTV，年终把迈克尔·杰克逊挤下排行榜冠军；Pearl Jam《Ten》、Soundgarden《Badmotorfinger》同潮涌起，&quot;另类摇滚&quot;成为时代之声。</p></div>
+    <div class="tl"><div class="yr">1992</div><h3>巅峰与聚光灯</h3><p>Kurt Cobain 被媒体塑造成&quot;一代人的声音&quot;；全美陷入&quot;西雅图热&quot;，法兰绒衬衫与二手店穿搭风靡全球，Grunge 从地下跃入主流视野。</p></div>
+    <div class="tl"><div class="yr">1994</div><h3>余波与落幕</h3><p>Nirvana《In Utero》(1993) 之后，Kurt Cobain 于 4 月离世，第一波 Grunge 骤然终结；随之退场的，还有 1980 年代的光亮金属时代。</p></div>
+    <div class="tl"><div class="yr">1995+</div><h3>后垃圾摇滚（Post-Grunge）</h3><p>Dave Grohl 组建 Foo Fighters，Bush、Creed、Nickelback 等以更趋电台友好的抛光质感延续另类摇滚——Grunge 的精神被收编进主流，却也点燃了 1990 年代独立音乐的全面爆发。</p></div>
+  </div>
+</section>
+
+<section id="feature" class="reveal">
+  <div class="sec-k">02 / SIGNATURE</div>
+  <h2>核心听感</h2>
+  <div class="feat"><div class="fcard"><i>01</i><p>核心乐器: 失真电吉他 (Distorted Electric Guitar)、贝斯 (Bass)、鼓 (Drums)、人声 (Vocals)</p></div><div class="fcard"><i>02</i><p>动态反差: 主歌低吟轻奏，副歌骤然炸开 (Loud-Quiet-Loud)，此手法受 Pixies 启发</p></div><div class="fcard"><i>03</i><p>吉他音色: 高增益失真、模糊单块 (Fuzz Pedal)、偶用 Drop-D 调弦，riff 厚重而带&quot;sludge（泥浆感）&quot;</p></div><div class="fcard"><i>04</i><p>人声: 沙哑、哽咽、anguished，常带无聊或疏离的态度，拒绝华丽唱腔</p></div><div class="fcard"><i>05</i><p>鼓点: 慵懒但有力，不追求精准炫技，强调 groove 与冲击</p></div><div class="fcard"><i>06</i><p>歌词: 关注异化、身份认同焦虑、社会倦怠，反对做作与浮夸</p></div></div>
+  <div class="sec-k" style="margin-top:56px">SOUND PALETTE</div>
+  <div class="icons"><div><em>🎸</em>电吉他</div><div><em>🎻</em>贝斯</div><div><em>🥁</em>鼓</div><div><em>🎤</em>人声</div></div>
+</section>
+
+<section id="subs" class="reveal">
+  <div class="sec-k">03 / FAMILY</div>
+  <h2>子风格图鉴</h2>
+  <p class="lead" style="margin-bottom:34px">垃圾摇滚 家族里共有 4 个主要分支，下面按视频顺序整理，每张卡片附该分支的代表作品。</p>
+  <div class="subs"><div class="sub"><div class="no">01</div><h3>西雅图车库 / Sub Pop 早期</h3><div class="sen">Early Seattle / Sub Pop</div><p class="sd">独立厂牌 Sub Pop 打造的初代泥浆声，lo-fi、肮脏、地下、反主流</p><div class="chips"><span class="chip"><b>Mudhoney</b> · Touch Me I&#x27;m Sick</span><span class="chip"><b>Soundgarden</b> · Outshined</span></div></div><div class="sub"><div class="no">02</div><h3>主流垃圾摇滚</h3><div class="sen">Mainstream Grunge</div><p class="sd">1991 后进入排行榜的声音，旋律更强、制作更干净、传播更广</p><div class="chips"><span class="chip"><b>Nirvana</b> · Smells Like Teen Spirit</span><span class="chip"><b>Pearl Jam</b> · Jeremy</span></div></div><div class="sub"><div class="no">03</div><h3>后垃圾摇滚</h3><div class="sen">Post-Grunge</div><p class="sd">1990 中后期更偏电台友好的延续，结构更规整、更商业化</p><div class="chips"><span class="chip"><b>Foo Fighters</b> · Everlong</span><span class="chip"><b>Alice in Chains</b> · Rooster</span></div></div><div class="sub"><div class="no">04</div><h3>另类金属融合</h3><div class="sen">Alt-Metal Crossover</div><p class="sd">与重金属进一步交融的沉重分支，riff 更慢更重</p><div class="chips"><span class="chip"><b>Alice in Chains</b> · Would?</span><span class="chip"><b>Soundgarden</b> · Black Hole Sun</span></div></div></div>
+</section>
+
+<section id="yours" class="reveal">
+  <div class="sec-k">AI TRACKS</div>
+  <h2 id="trackHead">2 首 AI 生成 垃圾摇滚</h2>
+  <p class="lead" style="text-align:center;margin:10px auto 26px;max-width:680px">两首由 AI 生成，仅供风格科普与音乐教育参考；播放即可试听。</p>
+  <canvas id="eq" class="spectrum" aria-hidden="true"></canvas>
+  <script src="tracks.js"></script>
+  <div class="audiolist" id="tracks"></div>
+  <script>
+    (function(){
+      var T = window.STYLE_TRACKS || [];
+      var box = document.getElementById('tracks');
+      var head = document.getElementById('trackHead');
+      if(head) head.textContent = T.length + ' 首 AI 生成 垃圾摇滚';
+      if(!T.length){ box.innerHTML = '<div class="cmt-empty">本页暂无可播放曲目。把 mp3 放入本文件夹，并在 tracks.js 里加一行即可。</div>'; return; }
+      T.forEach(function(t){
+        var d = document.createElement('div');
+        d.className = 'track';
+        d.dataset.src = './' + t.file;
+        d.innerHTML = '<button class="play">▶</button>'
+          + '<div class="info"><div class="tname">' + (t.name||t.file) + '</div><div class="tsub">' + (t.sub||'') + '</div></div>'
+          + '<div class="prog"><div class="bar"></div></div>'
+          + '<div class="time">0:00</div>'
+          + '<audio preload="none"></audio>';
+        box.appendChild(d);
+      });
+    })();
+  </script>
+  </section>
+
+<section id="prompt" class="reveal">
+  <div class="sec-k">AI PROMPT</div>
+  <h2>AI 风格提示词</h2>
+  <p class="lead" style="margin-bottom:26px">用这段提示词，可在 AI 音乐工具中生成同风格原创参考，规避版权问题。</p>
+  <div class="feat">
+    <div class="fcard"><i>中</i><p><b>中文提示词</b><br>垃圾摇滚风格，失真电吉他厚重 riff，主歌低吟、副歌炸裂的动态反差，沙哑哽咽人声，慵懒有力的鼓点，1990 年代西雅图质感，另类摇滚。</p></div>
+    <div class="fcard"><i>EN</i><p><b>English Prompt</b><br>Grunge style, heavy distorted guitar riff, quiet-verse-loud-chorus dynamic contrast, raspy anguished vocals, lazy but powerful drums, 1990s Seattle texture, alternative rock.</p></div>
+  </div>
+  <div class="icons" style="margin-top:20px"><div><em>🎸</em>distorted guitar</div><div><em>🥁</em>lazy drums</div><div><em>🎤</em>anguished vocal</div><div><em>🌫</em>sludgy riff</div></div>
+</section>
+
+<section id="production" class="reveal">
+  <div class="sec-k">PRODUCTION</div>
+  <h2>制作密码</h2>
+  <p class="lead" style="margin-bottom:30px">Grunge 的粗粝不是粗糙，而是一套刻意保留&#x27;人性&#x27;的制作美学——少修饰、多空间、让失误与呼吸声留在唱片里。</p>
+  <div class="feat">
+    <div class="fcard"><i>01</i><p><b>lo-fi 粗粝美学</b>：大量地下室与车库录音，Sub Pop 的&#x27;Young Seattle Sound&#x27; 拒绝精修，保留底噪、房间声与一次过的能量。</p></div>
+    <div class="fcard"><i>02</i><p><b>动态对比混音</b>：主歌压低、副歌炸开（Loud-Quiet-Loud），让情绪有巨大落差，手法受 Pixies 启发。</p></div>
+    <div class="fcard"><i>03</i><p><b>吉他信号链</b>：高增益失真叠加 Fuzz 单块（Big Muff、DS-1、Rat），音色泥浆感、糊而厚重。</p></div>
+    <div class="fcard"><i>04</i><p><b>失真贝斯</b>：Krist Novoselic 等常让贝斯也过 fuzz，低频轰鸣、与吉他糊作一团。</p></div>
+    <div class="fcard"><i>05</i><p><b>房间感鼓声</b>：少量化、保留空间残响，慵懒但冲击，刻意对抗 80 年代华丽精准制作。</p></div>
+    <div class="fcard"><i>06</i><p><b>代表制作人</b>：Butch Vig（Nevermind）、Jack Endino（Sub Pop 早期 / Bleach）、Andy Wallace（混音）。</p></div>
+  </div>
+</section>
+
+<section id="labels" class="reveal">
+  <div class="sec-k">LABELS</div>
+  <h2>代表厂牌</h2>
+  <p class="lead" style="margin-bottom:30px">西雅图之声由独立厂牌 Sub Pop 孵化，随后被主流大厂接住，冲向全球排行榜。</p>
+  <div class="subs">
+    <div class="sub"><div class="no">01</div><h3>Sub Pop</h3><div class="sen">Seattle / Independent</div><p class="sd">孵化西雅图之声的独立厂牌，推出 Mudhoney、Soundgarden 与 Nirvana 首专《Bleach》，奠定 lo-fi 泥浆美学。</p><div class="chips"><span class="chip"><b>Mudhoney</b></span><span class="chip"><b>Soundgarden</b></span><span class="chip"><b>Nirvana</b></span></div></div>
+    <div class="sub"><div class="no">02</div><h3>DGC Records</h3><div class="sen">Geffen</div><p class="sd">主流大厂，接住 Nirvana《Nevermind》与 Alice in Chains，把地下声音送进 MTV 与排行榜。</p><div class="chips"><span class="chip"><b>Nirvana</b></span><span class="chip"><b>Alice in Chains</b></span></div></div>
+    <div class="sub"><div class="no">03</div><h3>Epic Records</h3><div class="sen">Sony</div><p class="sd">发行 Pearl Jam《Ten》，以更旋律、更电台友好的姿态把 Grunge 推向大众。</p><div class="chips"><span class="chip"><b>Pearl Jam</b></span></div></div>
+    <div class="sub"><div class="no">04</div><h3>A&amp;M / Reprise / Columbia</h3><div class="sen">Major</div><p class="sd">Soundgarden、Stone Temple Pilots 等后续签约的主流厂牌，承接后垃圾摇滚浪潮。</p><div class="chips"><span class="chip"><b>Soundgarden</b></span><span class="chip"><b>STP</b></span></div></div>
+  </div>
+</section>
+
+<section id="artists" class="reveal">
+  <div class="sec-k">ARTISTS</div>
+  <h2>代表艺人与制作人</h2>
+  <p class="lead" style="margin-bottom:30px">从地下室到体育场，这批乐队与制作人定义了 1990 年代的另类之声。</p>
+  <div class="subs">
+    <div class="sub"><div class="no">01</div><h3>Nirvana</h3><div class="sen">Kurt Cobain</div><p class="sd">Kurt Cobain（主唱/吉他）、Krist Novoselic（贝斯）、Dave Grohl（鼓）。《Nevermind》改写流行史。</p></div>
+    <div class="sub"><div class="no">02</div><h3>Pearl Jam</h3><div class="sen">Eddie Vedder</div><p class="sd">Eddie Vedder（主唱）、Mike McCready / Stone Gossard / Jeff Ament / Matt Cameron。现场能量极强。</p></div>
+    <div class="sub"><div class="no">03</div><h3>Soundgarden</h3><div class="sen">Chris Cornell</div><p class="sd">Chris Cornell（主唱）、Kim Thayil（吉他）。把重金属 riff 与奇数拍推进 Grunge。</p></div>
+    <div class="sub"><div class="no">04</div><h3>Alice in Chains</h3><div class="sen">Layne Staley</div><p class="sd">Layne Staley（主唱）、Jerry Cantrell（吉他）。阴暗和声与海洛因阴霾的代表。</p></div>
+    <div class="sub"><div class="no">05</div><h3>Mudhoney</h3><div class="sen">Mark Arm</div><p class="sd">Mark Arm 领衔的西雅图元老，Sub Pop 初代泥浆声的精神源头。</p></div>
+    <div class="sub"><div class="no">06</div><h3>Foo Fighters</h3><div class="sen">Dave Grohl</div><p class="sd">Dave Grohl 在 Cobain 离世后组建，承接到后垃圾摇滚与 stadium rock。</p></div>
+    <div class="sub"><div class="no">07</div><h3>制作人</h3><div class="sen">Producers</div><p class="sd">Butch Vig、Jack Endino、Andy Wallace——把 lo-fi 能量驯化成金唱片的幕后手。</p></div>
+  </div>
+</section>
+
+<section id="tracks" class="reveal">
+  <div class="sec-k">04 / PLAYLIST</div>
+  <h2>代表曲目索引</h2>
+  <div class="tracks" style="margin-top:26px"><div class="trow"><div class="n">01</div><div class="ar">Mudhoney</div><div class="ti">Touch Me I&#x27;m Sick</div><div class="tg">西雅图车库 / Sub Pop 早期</div></div><div class="trow"><div class="n">02</div><div class="ar">Soundgarden</div><div class="ti">Outshined</div><div class="tg">西雅图车库 / Sub Pop 早期</div></div><div class="trow"><div class="n">03</div><div class="ar">Nirvana</div><div class="ti">Smells Like Teen Spirit</div><div class="tg">主流垃圾摇滚</div></div><div class="trow"><div class="n">04</div><div class="ar">Pearl Jam</div><div class="ti">Jeremy</div><div class="tg">主流垃圾摇滚</div></div><div class="trow"><div class="n">05</div><div class="ar">Foo Fighters</div><div class="ti">Everlong</div><div class="tg">后垃圾摇滚</div></div><div class="trow"><div class="n">06</div><div class="ar">Alice in Chains</div><div class="ti">Rooster</div><div class="tg">后垃圾摇滚</div></div><div class="trow"><div class="n">07</div><div class="ar">Alice in Chains</div><div class="ti">Would?</div><div class="tg">另类金属融合</div></div><div class="trow"><div class="n">08</div><div class="ar">Soundgarden</div><div class="ti">Black Hole Sun</div><div class="tg">另类金属融合</div></div></div>
+</section>
+
+
+
+<section id="milestones" class="reveal">
+  <div class="sec-k">MILESTONES</div>
+  <h2>里程碑专辑</h2>
+  <div class="tracks" style="margin-top:26px">
+    <div class="trow"><div class="n">01</div><div class="ar">Nirvana</div><div class="ti">Nevermind</div><div class="tg">1991</div></div>
+    <div class="trow"><div class="n">02</div><div class="ar">Pearl Jam</div><div class="ti">Ten</div><div class="tg">1991</div></div>
+    <div class="trow"><div class="n">03</div><div class="ar">Soundgarden</div><div class="ti">Badmotorfinger</div><div class="tg">1991</div></div>
+    <div class="trow"><div class="n">04</div><div class="ar">Alice in Chains</div><div class="ti">Dirt</div><div class="tg">1992</div></div>
+    <div class="trow"><div class="n">05</div><div class="ar">Stone Temple Pilots</div><div class="ti">Core</div><div class="tg">1992</div></div>
+    <div class="trow"><div class="n">06</div><div class="ar">Nirvana</div><div class="ti">In Utero</div><div class="tg">1993</div></div>
+    <div class="trow"><div class="n">07</div><div class="ar">Soundgarden</div><div class="ti">Superunknown</div><div class="tg">1994</div></div>
+  </div>
+</section>
+
+<section id="legacy" class="reveal">
+  <div class="sec-k">LEGACY</div>
+  <h2>影响与传承</h2>
+  <p class="lead" style="margin-bottom:22px">Grunge 用一把失真吉他和一件法兰绒衬衫，把另类摇滚从地下推上主流，也重新定义了 1990 年代的文化表情。</p>
+  <div class="feat">
+    <div class="fcard"><i>01</i><p><b>主流化另类</b>：打破 80 年代华丽金属的统治，让独立审美进入 Billboard 与 MTV。</p></div>
+    <div class="fcard"><i>02</i><p><b>后垃圾摇滚</b>：催生 Foo Fighters、Creed、Nickelback 等更电台友好的延续。</p></div>
+    <div class="fcard"><i>03</i><p><b>美学符号</b>：lo-fi 态度、法兰绒衬衫、西雅图成为摇滚圣地，影响时尚与独立文化。</p></div>
+    <div class="fcard"><i>04</i><p><b>远波</b>：间接滋养 emo、金属核与现代独立摇滚的诚实与脆弱叙事。</p></div>
+    <div class="fcard"><i>05</i><p><b>争议与代价</b>：过度商业化、&#x27;卖惨&#x27;标签，以及 Kurt Cobain 的离世成为一代人的创伤符号。</p></div>
+  </div>
+</section>
+
+<section id="glossary" class="reveal">
+  <div class="sec-k">GLOSSARY</div>
+  <h2>术语表</h2>
+  <div class="feat">
+    <div class="fcard"><i>G</i><p><b>Grunge</b>：泥浆、邋遢——既指声音里的失真泥浆感，也指西雅图的反主流态度。</p></div>
+    <div class="fcard"><i>S</i><p><b>Seattle Sound</b>：西雅图之声，Grunge 的别称，源于当地独立厂牌集群。</p></div>
+    <div class="fcard"><i>S</i><p><b>Sub Pop</b>：孵化西雅图之声的独立厂牌，Grunge 的精神母体。</p></div>
+    <div class="fcard"><i>A</i><p><b>Alternative Rock</b>：另类摇滚，Grunge 进入主流后撑起的大伞。</p></div>
+    <div class="fcard"><i>L</i><p><b>Loud-Quiet-Loud</b>：由静到噪的动态反差，Grunge 的标志性编曲手法。</p></div>
+    <div class="fcard"><i>F</i><p><b>Fuzz / Sludge</b>：模糊单块与泥浆感音色，Grunge 吉他的灵魂。</p></div>
+    <div class="fcard"><i>F</i><p><b>Flannel</b>：法兰绒衬衫，Grunge 的视觉符号与工人阶级态度的外衣。</p></div>
+    <div class="fcard"><i>P</i><p><b>Post-Grunge</b>：后垃圾摇滚，1990 中后期更商业化、更规整的延续。</p></div>
+    <div class="fcard"><i>D</i><p><b>Drop-D Tuning</b>：降 D 调弦，让厚重 riff 更易弹奏，Grunge 常见。</p></div>
+    <div class="fcard"><i>L</i><p><b>Lo-fi</b>：低保真，刻意保留粗糙质感的制作美学。</p></div>
+  </div>
+</section>
+
+<section id="board" class="reveal">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="en">Feedback Board</div>
+      <h2>留言板 · 修改意见</h2>
+      <p>看完这页，有想改的地方？留个言，下次迭代直接对照着改。</p>
+    </div>
+    <p class="board-note">欢迎留下修改意见，让这份垃圾摇滚风格页更加完善。</p>
+    <form class="board-form" id="cmt-form" autocomplete="off">
+      <div class="row">
+        <div class="fld">
+          <label for="cmt-nick">昵称</label>
+          <input id="cmt-nick" maxlength="20" placeholder="如：小编 / 阿强 / 审稿人" />
+        </div>
+        <div class="fld">
+          <label for="cmt-type">意见类型</label>
+          <select id="cmt-type">
+            <option value="内容">内容 / 文案</option>
+            <option value="视觉">视觉 / 配色</option>
+            <option value="音乐">音乐 / 音频</option>
+            <option value="排版">排版 / 结构</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="fld">
+        <label for="cmt-text">修改意见</label>
+        <textarea id="cmt-text" maxlength="800" placeholder="例如：某个板块顺序想调换；Hero 副标题字号再大一点；补充 1–2 个术语……"></textarea>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-sub">提交意见</button>
+        <button type="button" class="btn-ghost" id="cmt-export">导出 .txt</button>
+        <span class="board-count">共 <b id="cmt-num">0</b> 条</span>
+      </div>
+    </form>
+    <div id="cmt-list"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fbig">Grunge</div>
+  来源：B 站视频《一个视频听懂音乐风格》 · 摇滚大类 · 垃圾摇滚（1990s Seattle） · <a href="https://www.bilibili.com/video/BV1qB4y1T7dQ" target="_blank" rel="noopener">查看视频</a><br>
+  生成于 2026-08-10 · <a href="#" onclick="event.preventDefault();history.length>1?history.back():location.href='../音乐风格总览.html'">← 返回上一页</a>
+</footer>
+
+<script>
+(function(){
+  var bar=document.getElementById('bar'),nav=document.getElementById('nav');
+  function onScroll(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(h>0?(window.scrollY/h*100):0)+'%';
+    nav.classList.toggle('solid',window.scrollY>60);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  // 数字滚动
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var t=parseInt(el.dataset.count,10)||0,s=null;
+    function step(ts){if(!s)s=ts;var p=Math.min((ts-s)/1100,1);
+      el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  });
+
+  // 鼠标视差
+  var px=document.querySelectorAll('.parallax');
+  if(px.length&&window.matchMedia('(pointer:fine)').matches){
+    window.addEventListener('mousemove',function(e){
+      var x=(e.clientX/window.innerWidth-.5),y=(e.clientY/window.innerHeight-.5);
+      px.forEach(function(el){var d=parseFloat(el.dataset.depth||'14');
+        el.style.transform='translate('+(-x*d)+'px,'+(-y*d)+'px)';});
+    },{passive:true});
+  }
+
+  // Hero 可视化
+  var cv=document.getElementById('viz');
+  if(cv&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+    var ctx=cv.getContext('2d'),MODE='bars',C=['#E94534','#C8CDD6','#FF8A2B'],t=0;
+    function fit(){cv.width=cv.offsetWidth*devicePixelRatio;cv.height=cv.offsetHeight*devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
+    fit();window.addEventListener('resize',fit);
+    function amp(i,n){
+      return (Math.sin(i*0.28+t*1.7)*0.5+Math.sin(i*0.11-t*1.1)*0.32+Math.sin(i*0.63+t*2.4)*0.18)
+             *(0.42+0.58*Math.sin(Math.PI*i/n));
+    }
+    function draw(){
+      var w=cv.offsetWidth,h=cv.offsetHeight;ctx.clearRect(0,0,w,h);t+=0.012;
+      var g=ctx.createLinearGradient(0,0,w,0);
+      g.addColorStop(0,C[0]);g.addColorStop(.5,C[1]);g.addColorStop(1,C[2]);
+      ctx.strokeStyle=g;ctx.fillStyle=g;
+      if(MODE==='bars'){
+        var n=Math.max(28,Math.floor(w/16)),bw=w/n;
+        for(var i=0;i<n;i++){var v=Math.abs(amp(i,n)),bh=8+v*(h-18);
+          ctx.globalAlpha=.30+v*.55;ctx.fillRect(i*bw+bw*.22,h-bh,bw*.56,bh);}
+      }else if(MODE==='wave'){
+        for(var k=0;k<3;k++){ctx.beginPath();ctx.globalAlpha=.62-k*.18;ctx.lineWidth=2.4-k*.6;
+          for(var x=0;x<=w;x+=6){var v=amp(x/22+k*3,w/22);
+            ctx.lineTo(x,h*0.62-v*(h*0.34)*(1-k*0.24));}
+          ctx.stroke();}
+      }else if(MODE==='dots'){
+        var cols=Math.floor(w/26);
+        for(var c=0;c<cols;c++){var v=Math.abs(amp(c,cols)),rows=1+Math.floor(v*5);
+          for(var r=0;r<rows;r++){ctx.globalAlpha=.22+v*.5-r*.05;
+            ctx.beginPath();ctx.arc(13+c*26,h-14-r*20,2.6+v*2.2,0,6.284);ctx.fill();}}
+      }else{ // pulse 同心圆
+        for(var q=0;q<5;q++){var ph=(t*0.5+q*0.2)%1;
+          ctx.globalAlpha=(1-ph)*.42;ctx.lineWidth=1.6;
+          ctx.beginPath();ctx.arc(w/2,h,ph*w*0.55,Math.PI,0);ctx.stroke();}
+      }
+      ctx.globalAlpha=1;requestAnimationFrame(draw);
+    }
+    draw();
+  }
+})();
+
+  // ===== 留言板 / 修改意见（本地存储，纯前端，可随页面上传） =====
+  (function(){
+    const KEY='grunge_comments';
+    const listEl=document.getElementById('cmt-list');
+    const numEl=document.getElementById('cmt-num');
+    const form=document.getElementById('cmt-form');
+    const nickEl=document.getElementById('cmt-nick');
+    const typeEl=document.getElementById('cmt-type');
+    const textEl=document.getElementById('cmt-text');
+    const exportBtn=document.getElementById('cmt-export');
+    if(!listEl||!form) return;
+
+    let data=[];
+    try{ data=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ data=[]; }
+    if(!Array.isArray(data)) data=[];
+
+    function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+    function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function fmtTime(iso){
+      const d=new Date(iso), n=new Date(), p=x=>String(x).padStart(2,'0');
+      if(d.toDateString()===n.toDateString()) return '今天 '+p(d.getHours())+':'+p(d.getMinutes());
+      return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes());
+    }
+    function render(){
+      numEl.textContent=data.length;
+      if(!data.length){ listEl.innerHTML='<div class="cmt-empty">还没有留言。欢迎留下第一条修改意见 ✍️</div>'; return; }
+      listEl.innerHTML=data.map((c,i)=>{
+        const ini=(esc(c.nick||'匿名').charAt(0)||'?').toUpperCase();
+        return '<div class="cmt"><div class="av">'+ini+'</div>'
+          +'<div class="body"><div class="top">'
+          +'<span class="nick">'+esc(c.nick||'匿名')+'</span>'
+          +'<span class="badge">'+esc(c.type||'其他')+'</span>'
+          +'<span class="time">'+fmtTime(c.time)+'</span>'
+          +'<button class="del" data-i="'+i+'">删除</button>'
+          +'</div><div class="txt">'+esc(c.text)+'</div></div></div>';
+      }).join('');
+    }
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      const text=textEl.value.trim();
+      if(!text){ textEl.focus(); return; }
+      data.unshift({ nick:nickEl.value.trim()||'匿名', type:typeEl.value, text:text, time:new Date().toISOString() });
+      save(); render(); textEl.value='';
+    });
+    listEl.addEventListener('click',function(e){
+      const b=e.target.closest('.del'); if(!b) return;
+      const i=+b.dataset.i;
+      if(isNaN(i)) return;
+      data.splice(i,1); save(); render();
+    });
+    exportBtn.addEventListener('click',function(){
+      if(!data.length){ alert('暂无可导出的意见'); return; }
+      const lines=data.map(c=>'['+(c.type||'其他')+'] '+(c.nick||'匿名')+'  ('+new Date(c.time).toLocaleString()+')\n'+c.text+'\n').join('\n'+'-'.repeat(40)+'\n');
+      const blob=new Blob(['垃圾摇滚 风格页 · 修改意见导出\n导出时间：'+new Date().toLocaleString()+'\n\n'+lines],{type:'text/plain;charset=utf-8'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='grunge-修改意见-'+new Date().toISOString().slice(0,10)+'.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(a.href);
+    });
+    render();
+  })();
+  // ===== 音频试听播放器（沿用 G-Funk 板式） =====
+  (function(){
+    function fmt(s){ if(!isFinite(s)) return '0:00'; var m=Math.floor(s/60), ss=Math.floor(s%60); return m+':'+String(ss).padStart(2,'0'); }
+    document.querySelectorAll('.track').forEach(function(tk){
+      var btn=tk.querySelector('.play'), audio=tk.querySelector('audio'),
+          bar=tk.querySelector('.bar'), timeEl=tk.querySelector('.time'), src=tk.dataset.src, loaded=false;
+      function ensure(){ if(loaded) return; audio.src=src; loaded=true; audio.load(); }
+      audio.addEventListener('error', function(){
+        tk.classList.add('missing'); btn.disabled=true; btn.textContent='⚠';
+        timeEl.innerHTML='<span class="missing-tag">音频未找到</span>';
+      });
+      btn.addEventListener('click', function(){
+        ensure();
+        if(tk.classList.contains('missing')) return;
+        if(audio.paused){
+          if(window.__ensureAudioCtx) window.__ensureAudioCtx();
+          document.querySelectorAll('.track audio').forEach(function(a){ if(a!==audio) a.pause(); });
+          document.querySelectorAll('.track').forEach(function(t){ if(t!==tk) t.querySelector('.play').textContent='▶'; });
+          audio.play().catch(function(){});
+          btn.textContent='⏸';
+        } else { audio.pause(); btn.textContent='▶'; }
+      });
+      audio.addEventListener('timeupdate', function(){
+        var p=audio.duration? (audio.currentTime/audio.duration*100):0;
+        bar.style.width=p+'%';
+        timeEl.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+      });
+      audio.addEventListener('ended', function(){ btn.textContent='▶'; bar.style.width='0%'; });
+    });
+  })();
+  // ===== 频谱可视化（EQ 曲线随音乐跳动） =====
+  (function(){
+    var canvas=document.getElementById('eq'); if(!canvas) return;
+    var ctx=canvas.getContext('2d');
+    var AC=window.AudioContext||window.webkitAudioContext;
+    // 默认允许 WebAudio 可视化；file:// 下若浏览器把音频当跨域捕获导致无声/全 0，
+    // 会在运行时自动回退为合成动画（不静音原生播放），保证“一定有声音 + 尽量真实频谱”
+    var WEB_OK = !!AC;
+    var actx=null, analyser=null, data=null, BINS=64;
+    var connected={}, REAL_FAIL=false, dpr=Math.max(1,window.devicePixelRatio||1);
+    function size(){
+      var w=canvas.clientWidth||canvas.parentNode.clientWidth||600;
+      canvas.width=Math.round(w*dpr); canvas.height=Math.round(104*dpr);
+    }
+    function build(){
+      if(actx) return;
+      actx=new AC();
+      analyser=actx.createAnalyser();
+      analyser.fftSize=256; analyser.smoothingTimeConstant=0.82;
+      data=new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(actx.destination);
+    }
+    function ensureCtx(){ if(!WEB_OK) return; if(!actx) build(); if(actx && actx.state==='suspended') actx.resume(); }
+    window.__ensureAudioCtx = ensureCtx;
+    // 首次用户手势即恢复 AudioContext（'play' 事件不在点击手势栈内，浏览器会拒绝在其回调里 resume，导致全 0 不跳）
+    function onFirstGesture(){ try{ if(WEB_OK) build(); }catch(e){} if(actx && actx.state==='suspended'){ try{ actx.resume(); }catch(e){} } }
+    ['pointerdown','keydown','touchstart'].forEach(function(ev){ window.addEventListener(ev, onFirstGesture, {once:true, passive:true}); });
+    function ensureSource(audio){
+      if(!WEB_OK) return;
+      if(!actx) build();
+      if(actx.state==='suspended') actx.resume();
+      if(connected[audio.__id]) return;
+      try{
+        var src=actx.createMediaElementSource(audio);
+        src.connect(analyser);
+        audio.__src=src; connected[audio.__id]=true;
+      }catch(e){ REAL_FAIL=true; /* file:// 跨域限制：回退合成动画，不静音原生播放 */ }
+    }
+    function yv(v){ return canvas.height - (v/255)*canvas.height*0.9 - canvas.height*0.05; }
+    function baseline(){
+      var w=canvas.width,h=canvas.height;
+      ctx.clearRect(0,0,w,h);
+      ctx.beginPath(); ctx.moveTo(0,h*0.92); ctx.lineTo(w,h*0.92);
+      ctx.lineWidth=1.4*dpr; ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.stroke();
+    }
+    function anyPlaying(){
+      var as=document.querySelectorAll('.track audio');
+      for(var i=0;i<as.length;i++){ if(!as[i].paused && !as[i].ended) return true; }
+      return false;
+    }
+    function synthData(){
+      var arr=new Uint8Array(BINS), t=performance.now()/1000;
+      for(var i=0;i<BINS;i++){
+        var f=i/BINS;
+        var v=0.5+0.3*Math.sin(t*3+i*0.5)+0.2*Math.sin(t*5.3+i*1.1)+0.15*Math.sin(t*1.7+i*0.25);
+        v=Math.max(0,Math.min(1,v))*(1-f*0.45);
+        arr[i]=v*255;
+      }
+      return arr;
+    }
+    function draw(){
+      requestAnimationFrame(draw);
+      var w=canvas.width,h=canvas.height;
+      ctx.clearRect(0,0,w,h);
+      var arr, real = !!analyser && actx && actx.state==='running' && !REAL_FAIL;
+      if(real){
+        analyser.getByteFrequencyData(data); arr=data;
+        // file:// 被 taint 时 getByteFrequencyData 会返回全 0 → 视为失败，回退合成动画
+        var allZero=true;
+        for(var i=0;i<arr.length;i++){ if(arr[i]>0){ allZero=false; break; } }
+        if(anyPlaying() && allZero){ REAL_FAIL=true; real=false; }
+      }
+      if(!real){ if(!anyPlaying()){ baseline(); return; } arr=synthData(); }
+      var N=Math.min(BINS,arr.length), step=w/(N-1), xs=[],ys=[];
+      for(var i=0;i<N;i++){ xs.push(i*step); ys.push(yv(arr[i])); }
+      var g=ctx.createLinearGradient(0,0,0,h);
+      g.addColorStop(0,'rgba(233,69,52,.32)');
+      g.addColorStop(.6,'rgba(255,138,43,.12)');
+      g.addColorStop(1,'rgba(255,138,43,0)');
+      ctx.beginPath(); ctx.moveTo(0,h); ctx.lineTo(xs[0],ys[0]);
+      for(var i=1;i<N;i++){ var xc=(xs[i-1]+xs[i])/2, yc=(ys[i-1]+ys[i])/2; ctx.quadraticCurveTo(xs[i-1],ys[i-1],xc,yc); }
+      ctx.lineTo(xs[N-1],ys[N-1]); ctx.lineTo(w,h); ctx.closePath();
+      ctx.fillStyle=g; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(xs[0],ys[0]);
+      for(var i=1;i<N;i++){ var xc=(xs[i-1]+xs[i])/2, yc=(ys[i-1]+ys[i])/2; ctx.quadraticCurveTo(xs[i-1],ys[i-1],xc,yc); }
+      ctx.lineTo(xs[N-1],ys[N-1]);
+      ctx.lineWidth=1.6*dpr; ctx.strokeStyle='rgba(233,69,52,.95)'; ctx.lineJoin='round'; ctx.stroke();
+    }
+    document.querySelectorAll('.track audio').forEach(function(audio,i){
+      audio.__id=i;
+      audio.addEventListener('play',function(){ ensureSource(audio); });
+      // 在播放按钮 click 手势内即时连接 WebAudio（比异步 play 事件更稳，确保 AudioContext 在手势栈内 resume）
+      var tk=audio.closest('.track');
+      var btn=tk && tk.querySelector('.play');
+      if(btn) btn.addEventListener('click', function(){
+        try{ if(WEB_OK) build(); }catch(e){}
+        if(actx && actx.state==='suspended'){ try{ actx.resume(); }catch(e){} }
+        ensureSource(audio);
+      });
+    });
+    size(); window.addEventListener('resize',size); draw();
+  })();
+</script>
+  <script>
+    /* 轻度防盗：仅挡“随手党” —— 浏览器能播放的音频就无法 100% 阻止下载 */
+    (function(){
+      if(window.__l4prot) return; window.__l4prot = true;
+      function protect(a){ if(!a) return; try{ a.setAttribute('controlsList','nodownload'); a.removeAttribute('controls'); a.draggable=false; }catch(e){} }
+      function bind(el){ if(!el) return; try{
+        el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+        el.addEventListener('dragstart',function(e){ e.preventDefault(); });
+        el.style.userSelect='none'; el.style.webkitUserDrag='none'; el.style.webkitUserSelect='none';
+      }catch(e){} }
+      document.querySelectorAll('.track').forEach(function(tk){ bind(tk); var a=tk.querySelector('audio'); protect(a); bind(a); });
+      document.querySelectorAll('audio').forEach(protect);
+    })();
+  </script>
+</body></html>

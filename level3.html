@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>音乐风格星系图 · 三级页面</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #020105;
+      color: #fff;
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      overflow: hidden;
+    }
+    #loading {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at center, #120616 0%, #020105 70%);
+      z-index: 100; transition: opacity 1.2s ease;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    .loader {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 3px solid rgba(200, 120, 255, 0.15);
+      border-top-color: #d47aff; animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+    #ui-layer {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 0%, rgba(2,1,5,0.35) 100%);
+    }
+    .title {
+      position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
+      text-align: center; pointer-events: auto;
+    }
+    .title h1 {
+      font-size: 48px; font-weight: 300; letter-spacing: 6px;
+      background: linear-gradient(90deg, #f8d7ff, #ff9de0, #b58bff);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .title p { margin-top: 6px; font-size: 12px; color: rgba(230,210,255,0.65); letter-spacing: 2px; }
+    .back {
+      position: absolute; top: 22px; left: 24px;
+      font-size: 13px; letter-spacing: 1px; color: rgba(230,210,255,0.8);
+      text-decoration: none; pointer-events: auto;
+      padding: 7px 14px; border: 1px solid rgba(200,140,255,0.35);
+      border-radius: 20px; background: rgba(40,20,60,0.35);
+      transition: all .2s ease;
+    }
+    .back:hover { background: rgba(80,40,120,0.55); color: #fff; border-color: rgba(220,160,255,0.7); }
+    .hint {
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      font-size: 11px; color: rgba(230,210,255,0.5); letter-spacing: 1px;
+      text-align: center; line-height: 1.8;
+    }
+    /* 风格搜索栏 */
+    .search-wrap { position: fixed; top: 18px; right: 18px; z-index: 25; width: 290px; max-width: 44vw; }
+    .search-input {
+      width: 100%; padding: 10px 15px; border-radius: 22px;
+      background: rgba(20,12,36,0.62); border: 1px solid rgba(190,140,255,0.42);
+      color: #fff; font-size: 14px; letter-spacing: 1px; outline: none;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+    }
+    .search-input::placeholder { color: rgba(220,200,255,0.5); }
+    .search-input:focus { border-color: rgba(220,160,255,0.95); }
+    .search-results {
+      margin-top: 8px; max-height: 62vh; overflow-y: auto; display: none;
+      background: rgba(18,10,32,0.94); border: 1px solid rgba(190,140,255,0.38);
+      border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      padding: 6px; box-shadow: 0 14px 44px rgba(0,0,0,0.5);
+    }
+    .search-results.show { display: block; }
+    .search-item { padding: 10px 12px; border-radius: 9px; cursor: pointer; color: #ecdcff; border-bottom: 1px dashed rgba(170,130,255,0.16); }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: rgba(150,90,230,0.38); }
+    .search-item .si-name { font-size: 14px; font-weight: 600; }
+    .search-item .si-name .en { opacity: 0.6; font-weight: 400; font-size: 12px; margin-left: 4px; }
+    .search-item .si-crumb { font-size: 11px; color: rgba(210,190,255,0.6); margin-top: 3px; letter-spacing: 1px; }
+    .search-item .si-tag { font-size: 11px; margin-left: 8px; }
+    .search-item .si-updated { color: #7dffa6; }
+    .search-item .si-pending { color: #ffb070; }
+    .search-empty { padding: 12px; color: rgba(220,200,255,0.55); font-size: 13px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 42px; transform: translateX(-50%) translateY(20px);
+      background: rgba(40,20,60,0.96); border: 1px solid rgba(255,160,120,0.6);
+      color: #ffd9b0; padding: 11px 20px; border-radius: 24px; font-size: 13px; letter-spacing: 1px;
+      opacity: 0; pointer-events: none; transition: all .3s ease; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="loading"><div class="loader"></div></div>
+  <div id="canvas-container"></div>
+  <div id="ui-layer">
+    <a class="back" id="back-link" href="#">← 返回二级</a>
+    <div class="title">
+      <h1 id="cat-title">音乐风格星系</h1>
+      <p id="cat-sub">三级曲风</p>
+    </div>
+    <div class="hint">
+      中央太阳 = 二级风格族 · 周围星球 = 三级曲风 · 随机轨道环绕运行<br/>
+      拖拽旋转 · 滚轮缩放 · 悬停星球放大
+    </div>
+  </div>
+
+    <div class="search-wrap">
+      <input id="search-input" class="search-input" type="text" placeholder="搜索风格 / 子类 / 大类…" autocomplete="off" />
+      <div id="search-results" class="search-results"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    // ===== 数据 =====
+    var GENRE_TREE = {"popular": {"zh": "流行音乐", "en": "Popular Music", "subs": [{"zh": "中国R&B流行", "en": "Chinese R&B Pop", "styles": []}, {"zh": "蓝调系", "en": "Blues", "styles": [["蓝调", "Blues"], ["芝加哥蓝调", "Chicago Blues"], ["三角洲蓝调", "Delta Blues"], ["电蓝调", "Electric Blues"], ["跳跃蓝调", "Jump Blues"]]}, {"zh": "爵士系", "en": "Jazz", "styles": [["爵士", "Jazz"], ["比波普", "Bebop"], ["摇摆乐", "Swing"], ["融合爵士", "Jazz Fusion"], ["迪克西兰", "Dixieland"], ["自由爵士", "Free Jazz"], ["冷爵士", "Cool Jazz"], ["柔顺爵士", "Smooth Jazz"], ["拉丁爵士", "Latin Jazz"], ["酸爵士", "Acid Jazz"], ["吉普赛爵士", "Gypsy Jazz"]]}, {"zh": "节奏布鲁斯与灵魂", "en": "R&B Soul Funk", "styles": [["节奏布鲁斯", "R&B"], ["福音", "Gospel"], ["灵魂乐", "Soul"], ["放克", "Funk"], ["新灵魂乐", "Neo-Soul"], ["摩城", "Motown"], ["费城灵魂", "Philly Soul"], ["嘟喔普", "Doo-Wop"], ["新杰克摇摆", "New Jack Swing"], ["静谧风暴", "Quiet Storm"]]}, {"zh": "摇滚系", "en": "Rock", "styles": [["摇滚", "Rock"], ["硬摇滚", "Hard Rock"], ["软摇滚", "Soft Rock"], ["朋克", "Punk"], ["后朋克", "Post-Punk"], ["另类摇滚", "Alternative Rock"], ["垃圾摇滚", "Grunge"], ["独立摇滚", "Indie Rock"], ["艺术摇滚", "Art Rock"], ["前卫摇滚", "Progressive Rock"], ["情绪摇滚", "Emo"], ["自赏摇滚", "Shoegaze"], ["后摇滚", "Post-Rock"], ["数学摇滚", "Math Rock"], ["冲浪摇滚", "Surf Rock"], ["游艇摇滚", "Yacht Rock"]]}, {"zh": "金属系", "en": "Metal", "styles": [["金属", "Metal"], ["重金属", "Heavy Metal"], ["死亡金属", "Death Metal"], ["黑金属", "Black Metal"], ["激流金属", "Thrash Metal"], ["厄运金属", "Doom Metal"], ["力量金属", "Power Metal"], ["前卫金属", "Progressive Metal"], ["民谣金属", "Folk Metal"], ["工业金属", "Industrial Metal"], ["新金属", "Nu Metal"], ["金属核", "Metalcore"], ["Djent", "Djent"], ["死核", "Deathcore"], ["交响金属", "Symphonic Metal"]]}, {"zh": "嘻哈系", "en": "Hip-Hop", "styles": [["嘻哈", "Hip-Hop"], ["Boom Bap", "Boom Bap"], ["匪帮说唱", "Gangsta Rap"], ["陷阱说唱", "Trap"], ["G-Funk", "G-Funk"], ["意识嘻哈", "Conscious Hip-Hop"], ["东海岸嘻哈", "East Coast Hip-Hop"], ["西海岸嘻哈", "West Coast Hip-Hop"], ["Grime", "Grime"], ["Drill", "Drill"], ["Phonk", "Phonk"], ["情绪说唱", "Emo Rap"], ["旷课说唱", "Crunk"], ["低保真嘻哈", "Lo-fi Hip-Hop"], ["爵士说唱", "Jazz Rap"]]}, {"zh": "流行", "en": "Pop", "styles": [["中国流行", "Chinese Pop"], ["流行", "Pop"], ["合成流行", "Synth Pop"], ["力量流行", "Power Pop"], ["独立流行", "Indie Pop"], ["梦幻流行", "Dream Pop"], ["韩流", "K-Pop"], ["日流", "J-Pop"], ["华语流行", "C-Pop"], ["曼托流行", "Mandopop"], ["卧室流行", "Bedroom Pop"]]}, {"zh": "乡村", "en": "Country", "styles": [["乡村", "Country"], ["酒吧音乐", "Honky Tonk"], ["乡村流行", "Country Pop"], ["蓝草", "Bluegrass"]]}, {"zh": "雷鬼系", "en": "Reggae", "styles": [["雷鬼", "Reggae"], ["斯卡", "Ska"], ["Rocksteady", "Rocksteady"], ["舞厅", "Dancehall"], ["回响", "Dub"]]}, {"zh": "氛围与轻音乐", "en": "Easy Listening", "styles": [["轻音乐", "Easy Listening"], ["沙发音乐", "Lounge"], ["新时代", "New Age"], ["弛放", "Chillout"], ["异域风情", "Exotica"]]}, {"zh": "世界流行", "en": "World Popular", "styles": [["非洲节拍", "Afrobeat"], ["高原生活", "Highlife"], ["索科斯", "Soukous"], ["姆巴克斯", "Mbalax"], ["马科萨", "Makossa"], ["朱朱", "Juju"], ["本加", "Benga"], ["奇穆伦加", "Chimurenga"], ["库佩德卡雷", "Coupé-Décalé"], ["基宗巴", "Kizomba"], ["非洲流行", "Afro-Pop"], ["埃塞俄比亚爵士", "Ethio-jazz"], ["沙漠布鲁斯", "Desert Blues"], ["当代非洲流行", "Afrobeats"], ["当杜特", "Dangdut"], ["演歌", "Enka"], ["城市流行", "City Pop"], ["Kayokyoku", "Kayokyoku"], ["Trot", "Trot"], ["康帕斯", "Compas"], ["索卡", "Soca"], ["祖克", "Zouk"], ["施拉格", "Schlager"]]}, {"zh": "拉丁", "en": "Latin", "styles": [["萨尔萨", "Salsa"], ["桑巴", "Samba"], ["巴萨诺瓦", "Bossa Nova"], ["探戈", "Tango"], ["库比亚", "Cumbia"], ["梅伦格", "Merengue"], ["巴恰塔", "Bachata"], ["雷盖顿", "Reggaeton"], ["古巴颂", "Son Cubano"], ["波莱罗", "Bolero"], ["拉丁陷阱", "Latin Trap"], ["登博", "Dembow"], ["巴西乡村", "Sertanejo"]]}]}, "folk": {"zh": "民谣", "en": "Folk", "subs": [{"zh": "中国民谣", "en": "Chinese Folk", "styles": []}, {"zh": "英美民谣", "en": "Anglo-American", "styles": [["美国民谣", "American Folk"], ["英国民谣", "British Folk"], ["阿巴拉契亚", "Appalachian"], ["民谣复兴", "Folk Revival"]]}, {"zh": "凯尔特民谣", "en": "Celtic", "styles": [["凯尔特民谣", "Celtic Folk"], ["爱尔兰民谣", "Irish Folk"], ["苏格兰民谣", "Scottish Folk"], ["威尔士民谣", "Welsh Folk"]]}, {"zh": "欧洲民谣", "en": "European Folk", "styles": [["北欧民谣", "Nordic Folk"], ["巴尔干民谣", "Balkan Folk"], ["斯拉夫民谣", "Slavic Folk"], ["法国香颂", "Chanson"]]}, {"zh": "当代民谣", "en": "Contemporary Folk", "styles": [["当代民谣", "Contemporary Folk"], ["民谣摇滚", "Folk Rock"], ["独立民谣", "Indie Folk"], ["抗议民谣", "Protest Folk"], ["创作歌手", "Singer-Songwriter"], ["民谣朋克", "Folk Punk"], ["怪诞民谣", "Freak Folk"], ["迷幻民谣", "Psych Folk"], ["船夫号子", "Sea Shanty"]]}, {"zh": "世界民谣", "en": "World Folk", "styles": [["格纳瓦", "Gnawa"], ["莫尔纳", "Morna"], ["奎拉", "Kwela"], ["邦拉", "Bhangra"], ["卡瓦利", "Qawwali"], ["苏菲音乐", "Sufi Music"], ["图瓦喉音", "Tuvan Throat Singing"], ["安第斯音乐", "Andean"], ["弗洛", "Forró"], ["巴耶纳托", "Vallenato"], ["马里亚奇", "Mariachi"], ["拉伊", "Raï"], ["阿拉伯音乐", "Arabic"], ["土耳其音乐", "Turkish"], ["达布克", "Dabke"], ["卡利普索", "Calypso"], ["夏威夷音乐", "Hawaiian"], ["澳洲原住民音乐", "Aboriginal"], ["毛利音乐", "Maori"], ["弗拉门戈", "Flamenco"], ["法多", "Fado"], ["克莱兹默", "Klezmer"], ["波尔卡", "Polka"], ["塔兰泰拉", "Tarantella"], ["巴尔干铜管", "Balkan Brass"]]}]}, "classical": {"zh": "古典音乐", "en": "Classical", "subs": [{"zh": "历史时期", "en": "Periods", "styles": [["中世纪", "Medieval"], ["文艺复兴", "Renaissance"], ["巴洛克", "Baroque"], ["古典时期", "Classical"], ["浪漫时期", "Romantic"], ["印象派", "Impressionist"], ["现代古典", "Modern Classical"], ["当代古典", "Contemporary Classical"]]}, {"zh": "体裁", "en": "Forms", "styles": [["交响曲", "Symphony"], ["协奏曲", "Concerto"], ["歌剧", "Opera"], ["室内乐", "Chamber"], ["奏鸣曲", "Sonata"], ["合唱音乐", "Choral"], ["管弦乐", "Orchestral"], ["艺术歌曲", "Lied"], ["清唱剧", "Oratorio"], ["康塔塔", "Cantata"], ["赋格", "Fugue"], ["夜曲", "Nocturne"], ["圆舞曲", "Waltz"], ["练习曲", "Etude"], ["狂想曲", "Rhapsody"], ["前奏曲", "Prelude"], ["弥撒", "Mass"], ["组曲", "Suite"]]}, {"zh": "区域古典", "en": "Regional Classical", "styles": [["印度古典", "Indian Classical"], ["拉加", "Raga"], ["卡纳提克", "Carnatic"], ["兴都斯坦尼", "Hindustani"], ["波斯古典", "Persian Classical"], ["阿拉伯木卡姆", "Arabic Maqam"], ["雅乐", "Gagaku"], ["甘美兰古典", "Gamelan Classical"], ["中国民乐", "Chinese Classical"], ["戏曲", "Chinese Opera"], ["泰国古典", "Thai Classical"]]}]}, "electronic": {"zh": "电子舞曲", "en": "Electronic Dance", "subs": [{"zh": "浩室", "en": "House", "styles": [["浩室", "House"], ["芝加哥浩室", "Chicago House"], ["酸性浩室", "Acid House"], ["车库浩室", "Garage House"], ["深度浩室", "Deep House"], ["科技浩室", "Tech House"], ["渐进浩室", "Progressive House"], ["旋律浩室", "Melodic House"], ["灵魂浩室", "Soulful House"], ["人声浩室", "Vocal House"], ["放克浩室", "Funky House"], ["爵士浩室", "Jazz House"], ["钢琴浩室", "Piano House"], ["拉丁浩室", "Latin House"], ["法式浩室", "French House"], ["电子浩室", "Electro House"], ["未来浩室", "Future House"], ["贝斯浩室", "Bass House"], ["拍手浩室", "Slap House"], ["热带浩室", "Tropical House"], ["大房间浩室", "Big Room House"], ["微观浩室", "Microhouse"], ["巴利阿里克浩室", "Balearic House"], ["非洲浩室", "Afro-House"]]}, {"zh": "铁克诺", "en": "Techno", "styles": [["铁克诺", "Techno"], ["底特律铁克诺", "Detroit Techno"], ["极简铁克诺", "Minimal Techno"], ["酸性铁克诺", "Acid Techno"], ["硬核铁克诺", "Hard Techno"], ["工业铁克诺", "Industrial Techno"]]}, {"zh": "出神", "en": "Trance", "styles": [["出神", "Trance"], ["迷幻出神", "Psytrance"], ["渐进出神", "Progressive Trance"], ["情绪出神", "Uplifting Trance"], ["硬核出神", "Hard Trance"], ["人声出神", "Vocal Trance"]]}, {"zh": "鼓打贝斯", "en": "Drum & Bass", "styles": [["鼓打贝斯", "Drum and Bass"], ["丛林", "Jungle"], ["液体放克", "Liquid Funk"], ["神经破碎", "Neurofunk"]]}, {"zh": "其他电子", "en": "Other Electronic", "styles": [["迪斯科", "Disco"], ["新迪斯科", "Nu Disco"], ["意式迪斯科", "Italo Disco"], ["欧陆舞曲", "Eurodance"], ["电子", "Electro"], ["碎拍", "Breakbeat"], ["英国车库", "UK Garage"], ["二步车库", "2-Step Garage"], ["泽西俱乐部", "Jersey Club"], ["回响贝斯", "Dubstep"], ["缓拍", "Downtempo"], ["神游舞曲", "Trip Hop"], ["氛围", "Ambient"], ["合成波", "Synthwave"], ["蒸汽波", "Vaporwave"], ["梦幻波", "Chillwave"], ["硬派风格", "Hardstyle"], ["硬核", "Hardcore"], ["超级流行", "Hyperpop"], ["未来车库", "Future Garage"], ["夸伊托", "Kwaito"], ["库德罗", "Kuduro"], ["阿马皮亚诺", "Amapiano"], ["戈戈姆", "Gqom"]]}]}};
+    var THEMES = {"popular": {"zh": "流行音乐", "en": "Popular Music", "core": "0xfff4ff", "arm": "0xff7adf", "outer": "0xa64dff", "accent": "0xff7adf", "accent2": "0xa64dff", "nebula": "0xd47aff"}, "folk": {"zh": "民谣", "en": "Folk", "core": "0xfff0d0", "arm": "0xffb24d", "outer": "0xff7a3c", "accent": "0xffb24d", "accent2": "0xff7a3c", "nebula": "0xffa64d"}, "classical": {"zh": "古典音乐", "en": "Classical", "core": "0xeaf2ff", "arm": "0x7fb0ff", "outer": "0xd4af37", "accent": "0x7fb0ff", "accent2": "0xd4af37", "nebula": "0x9bb0ff"}, "electronic": {"zh": "电子舞曲", "en": "Electronic Dance", "core": "0xeeffff", "arm": "0x4de1ff", "outer": "0xa64dff", "accent": "0x4de1ff", "accent2": "0xa64dff", "nebula": "0x6fd0ff"}};
+    var STYLE_FILES = {"Grunge": "01_流行音乐 Popular Music/05_摇滚系 Rock/07_垃圾摇滚 Grunge/垃圾摇滚_Grunge_风格说明.html", "G-Funk": "01_流行音乐 Popular Music/06_嘻哈系 Hip-Hop/05_G-Funk G-Funk/G-Funk吉放克风格说明.html"};
+
+    function getParams() {
+      var q = new URLSearchParams(location.search);
+      var cat = q.get('cat');
+      if (!cat || !GENRE_TREE[cat]) cat = 'popular';
+      var subParam = q.get('sub');
+      var subs = GENRE_TREE[cat].subs;
+      var subIndex = 0;
+      if (subParam !== null) {
+        if (/^\d+$/.test(subParam)) {
+          subIndex = parseInt(subParam, 10);
+        } else {
+          for (var i = 0; i < subs.length; i++) {
+            if (subs[i].zh === subParam) { subIndex = i; break; }
+          }
+        }
+      }
+      if (subIndex < 0 || subIndex >= subs.length) subIndex = 0;
+      return { cat: cat, subs: subs, subIndex: subIndex };
+    }
+
+    var P = getParams();
+    var catId = P.cat;
+    var theme = THEMES[catId] || THEMES.popular;
+    var sub = P.subs[P.subIndex];
+    var subZh = sub.zh, subEn = sub.en;
+    var styles = sub.styles;
+
+    document.getElementById('cat-title').textContent = subZh + ' · ' + subEn;
+    document.getElementById('cat-sub').textContent = '三级曲风 · 共 ' + styles.length + ' 个';
+    document.getElementById('back-link').href = 'level2.html?cat=' + catId;
+
+    // ------------------------------------------------------------------
+    // Utils
+    // ------------------------------------------------------------------
+    function makeSoftCircle(size, colorInner, colorOuter, alphaInner, alphaOuter) {
+      var c = document.createElement('canvas');
+      c.width = c.height = size;
+      var ctx = c.getContext('2d');
+      var g = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+      g.addColorStop(0, 'rgba(' + colorInner + ',' + alphaInner + ')');
+      g.addColorStop(0.45, 'rgba(' + colorOuter + ',' + (alphaInner*0.55) + ')');
+      g.addColorStop(1, 'rgba(' + colorOuter + ',0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function hexToRgb(hex) {
+      var h = hex.replace('0x','');
+      return { r: parseInt(h.substr(0,2),16), g: parseInt(h.substr(2,2),16), b: parseInt(h.substr(4,2),16) };
+    }
+
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360 / 360;
+      var r, g, b;
+      if (s === 0) { r = g = b = l; }
+      else {
+        function hue2rgb(p, q, t) {
+          if (t < 0) t += 1; if (t > 1) t -= 1;
+          if (t < 1/6) return p + (q - p) * 6 * t;
+          if (t < 1/2) return q;
+          if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+          return p;
+        }
+        var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        var p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1/3); g = hue2rgb(p, q, h); b = hue2rgb(p, q, h - 1/3);
+      }
+      return { r: Math.round(r*255), g: Math.round(g*255), b: Math.round(b*255) };
+    }
+
+    function makeTextSprite(text, opts) {
+      opts = opts || {};
+      var fontSize = opts.fontSize || 28;
+      var resScale = opts.resScale || 2;
+      var font = opts.font || '500 ' + fontSize + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      var color = opts.color || '#ffffff';
+      var c = document.createElement('canvas');
+      var ctx = c.getContext('2d');
+      ctx.font = font;
+      var metrics = ctx.measureText(text);
+      var w = Math.ceil(metrics.width + fontSize*1.2);
+      var h = Math.ceil(fontSize * 1.6);
+      c.width = w * resScale; c.height = h * resScale;
+      ctx.scale(resScale, resScale);
+      ctx.font = font; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      if (opts.shadow !== false) {
+        ctx.shadowColor = opts.glow || 'rgba(212,122,255,0.9)';
+        ctx.shadowBlur = opts.glowBlur || 16;
+      }
+      ctx.fillStyle = color; ctx.fillText(text, w/2, h/2);
+      var tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter; tex.anisotropy = 4;
+      var mat = new THREE.SpriteMaterial({
+        map: tex, transparent: true, opacity: opts.opacity || 1.0,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      var sprite = new THREE.Sprite(mat);
+      var s = opts.scale || 0.35;
+      sprite.scale.set(w*s, h*s, 1);
+      return sprite;
+    }
+
+    function makeOrb(colorHex, size) {
+      var g = new THREE.Group();
+      var c1 = hexToRgb(colorHex);
+      var rgb = c1.r + ',' + c1.g + ',' + c1.b;
+      var haloTex = makeSoftCircle(128, rgb, rgb, 1.0, 0.0);
+      var haloMat = new THREE.SpriteMaterial({
+        map: haloTex, color: 0xffffff, transparent: true, opacity: 0.42,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      var halo = new THREE.Sprite(haloMat);
+      halo.scale.set(size*1.9, size*1.9, 1);
+      g.add(halo);
+      var coreTex = makeSoftCircle(128, '255,255,255', rgb, 1.0, 0.0);
+      var coreMat = new THREE.SpriteMaterial({
+        map: coreTex, transparent: true, opacity: 0.9,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      var core = new THREE.Sprite(coreMat);
+      core.scale.set(size*0.85, size*0.85, 1);
+      g.add(core);
+      return g;
+    }
+
+    // ------------------------------------------------------------------
+    // Scene / camera / renderer
+    // ------------------------------------------------------------------
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020105, 0.00075);
+
+    var camera = new THREE.PerspectiveCamera(52, window.innerWidth/window.innerHeight, 0.1, 3000);
+    camera.position.set(0, 130, 760);
+
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setClearColor(0x020105, 1);
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.05;
+    controls.autoRotate = true; controls.autoRotateSpeed = 0.18;
+    controls.minDistance = 260; controls.maxDistance = 1400;
+
+    // ------------------------------------------------------------------
+    // 中央太阳（二级文件夹名）
+    // ------------------------------------------------------------------
+    var sunColor = parseInt(theme.accent);
+    var sunColor2 = parseInt(theme.accent2);
+    var sunGroup = new THREE.Group();
+    scene.add(sunGroup);
+
+    var sunCoreTex = makeSoftCircle(256, '255,250,240', hexToRgb(theme.accent).r+','+hexToRgb(theme.accent).g+','+hexToRgb(theme.accent).b, 1.0, 0.0);
+    // 外层日冕
+    var coronaMat = new THREE.SpriteMaterial({
+      map: sunCoreTex, color: sunColor, transparent: true, opacity: 0.5,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    var corona = new THREE.Sprite(coronaMat);
+    corona.scale.set(160, 160, 1);
+    sunGroup.add(corona);
+    // 中层光
+    var midMat = new THREE.SpriteMaterial({
+      map: sunCoreTex, color: 0xffffff, transparent: true, opacity: 0.85,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    var mid = new THREE.Sprite(midMat);
+    mid.scale.set(92, 92, 1);
+    sunGroup.add(mid);
+    // 内核
+    var innerMat = new THREE.SpriteMaterial({
+      map: makeSoftCircle(256, '255,255,255', '255,240,210', 1.0, 0.0),
+      color: 0xffffff, transparent: true, opacity: 1.0,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    var inner = new THREE.Sprite(innerMat);
+    inner.scale.set(54, 54, 1);
+    sunGroup.add(inner);
+
+    // 太阳文字标签
+    var sunLabel = makeTextSprite(subZh + '  ' + subEn, {
+      fontSize: 30, color: '#ffffff',
+      glow: 'rgba(' + hexToRgb(theme.accent).r + ',' + hexToRgb(theme.accent).g + ',' + hexToRgb(theme.accent).b + ',0.95)',
+      glowBlur: 18, scale: 0.5, opacity: 1.0, resScale: 3
+    });
+    sunLabel.position.set(0, 0, 0);
+    sunGroup.add(sunLabel);
+
+    // ------------------------------------------------------------------
+    // 行星（三级曲风）—— 随机轨道环绕
+    // ------------------------------------------------------------------
+    var hoverItems = [];
+    var _v1 = new THREE.Vector3();
+    var _v2 = new THREE.Vector3();
+    var camUp = camera.up;
+    function toScreen(v) {
+      var p = v.clone().project(camera);
+      return { x: (p.x*0.5+0.5)*window.innerWidth, y: (-p.y*0.5+0.5)*window.innerHeight, behind: p.z > 1 };
+    }
+
+    var n = styles.length;
+    var minR = 150, maxR = 150 + (n > 1 ? 290 : 0);
+    // 行星配色：基于主题 accent 的色相做扇形展开，保持同色系又彼此可辨
+    var baseHue = (function(){
+      var col = new THREE.Color(sunColor);
+      var hsl = {}; col.getHSL(hsl); return hsl.h * 360;
+    })();
+
+    for (var i = 0; i < n; i++) {
+      var st = styles[i];
+      var labelText = st[0] + ' ' + st[1];
+
+      // 随机轨道参数
+      var baseRadius = minR + (n > 1 ? (i + 0.5) / n : 0.5) * (maxR - minR);
+      var radius = baseRadius + (Math.random() - 0.5) * 36;        // 半径抖动
+      var tiltX = (Math.random() - 0.5) * 0.6;                     // 轨道倾角
+      var tiltZ = (Math.random() - 0.5) * 0.6;
+      var phase = Math.random() * Math.PI * 2;                     // 初始相位
+      var dir = Math.random() < 0.5 ? 1 : -1;
+      var speed = (0.0006 + Math.random() * 0.0009) * dir;        // 公转速度（随机方向）
+
+      // 轨道容器：承载倾角和静态轨道环
+      var orbitGroup = new THREE.Group();
+      orbitGroup.rotation.x = tiltX;
+      orbitGroup.rotation.z = tiltZ;
+      scene.add(orbitGroup);
+
+      // 静态轨道环（细线）
+      var seg = 96;
+      var ringPts = [];
+      for (var sgi = 0; sgi <= seg; sgi++) {
+        var a = (sgi / seg) * Math.PI * 2;
+        ringPts.push(new THREE.Vector3(radius * Math.cos(a), 0, radius * Math.sin(a)));
+      }
+      var ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+      var ringCol = new THREE.Color(sunColor2);
+      var ringMat = new THREE.LineBasicMaterial({
+        color: ringCol, transparent: true, opacity: 0.16, depthWrite: false
+      });
+      var ringLine = new THREE.LineLoop(ringGeo, ringMat);
+      orbitGroup.add(ringLine);
+
+      // 公转枢轴：绕 Y 旋转带动行星
+      var pivot = new THREE.Group();
+      pivot.rotation.y = phase;
+      pivot.userData = { speed: speed, paused: false };
+      orbitGroup.add(pivot);
+
+      // 行星包裹体（放在轨道半径处）
+      var wrap = new THREE.Group();
+      wrap.position.set(radius, 0, 0);
+      pivot.add(wrap);
+
+      // 行星配色
+      var hue = baseHue + (n > 1 ? (i / n) * 110 - 55 : 0) + (Math.random() - 0.5) * 18;
+      var rc = hslToRgb(hue, 0.75, 0.62);
+      var planetHex = '0x' + ((1 << 24) + (rc.r << 16) + (rc.g << 8) + rc.b).toString(16).slice(1);
+
+      var pSize = 12 + Math.random() * 7;
+      var orb = makeOrb(planetHex, pSize);
+      wrap.add(orb);
+
+      var label = makeTextSprite(labelText, {
+        fontSize: 22, color: '#ffffff',
+        glow: 'rgba(' + rc.r + ',' + rc.g + ',' + rc.b + ',0.9)',
+        glowBlur: 12, scale: 0.3, opacity: 0.95, resScale: 3
+      });
+      // 文字放在星球正上方、水平居中（中对中）。锚定到星球「亮核」上沿（而非半径很大的柔光 halo），
+      // 文字底边刚好贴住亮核外缘，竖向间距归零 —— 这样文字才真正挨着星球本体。
+      //   中心到中心距离 = 亮核半径(pSize*0.85) + 文字半高(textH*0.5)
+      var textH = label.scale.y;            // 文字世界高度
+      var coreR = pSize * 0.85;             // 星球亮核（实体）半径
+      label.position.set(0, coreR + textH * 0.5, 0);
+      wrap.add(label);
+
+      hoverItems.push({ wrap: wrap, pivot: pivot, orb: orb, label: label, pSize: pSize, zh: st[0], en: st[1] });
+    }
+
+    // ------------------------------------------------------------------
+    // 背景星空（静态、明亮）
+    // ------------------------------------------------------------------
+    var bgGeo = new THREE.BufferGeometry();
+    var BG_COUNT = 3800;
+    var bgPos = new Float32Array(BG_COUNT*3);
+    var bgSize = new Float32Array(BG_COUNT);
+    for (var bi = 0; bi < BG_COUNT; bi++) {
+      var rr = 800 + Math.random()*1200;
+      var th = Math.random()*Math.PI*2;
+      var ph = Math.acos(2*Math.random()-1);
+      bgPos[bi*3] = rr*Math.sin(ph)*Math.cos(th);
+      bgPos[bi*3+1] = rr*Math.sin(ph)*Math.sin(th);
+      bgPos[bi*3+2] = rr*Math.cos(ph);
+      bgSize[bi] = 1.5 + Math.random()*2.5;
+    }
+    bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+    bgGeo.setAttribute('aSize', new THREE.BufferAttribute(bgSize, 1));
+    var bgVS = [
+      'attribute float aSize;', 'varying float vA;',
+      'void main() {',
+      '  vA = 1.0;',
+      '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+      '  gl_Position = projectionMatrix * mv;',
+      '  gl_PointSize = aSize * (880.0 / -mv.z);',
+      '}'
+    ].join('\n');
+    var bgFS = [
+      'varying float vA;',
+      'void main() {',
+      '  vec2 c = gl_PointCoord - vec2(0.5);',
+      '  float d = length(c);',
+      '  if (d > 0.5) discard;',
+      '  float a = (1.0 - smoothstep(0.0, 0.5, d)) * 0.95;',
+      '  gl_FragColor = vec4(vec3(1.0), a);',
+      '}'
+    ].join('\n');
+    var bgMat = new THREE.ShaderMaterial({
+      uniforms: {}, vertexShader: bgVS, fragmentShader: bgFS,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    scene.add(new THREE.Points(bgGeo, bgMat));
+
+    // ------------------------------------------------------------------
+    // 交互：悬停靠近星球/文字放大并暂停该行星公转
+    // ------------------------------------------------------------------
+    var hovered = null;
+    var HOVER_SCALE = 1.07;
+    var mousePx = { x: -9999, y: -9999 };
+    window.addEventListener('mousemove', function(e) {
+      mousePx.x = e.clientX; mousePx.y = e.clientY;
+    }, false);
+
+    // 点击行星 → 直接跳转到该风格在磁盘上「已生成」的独立说明页（第四级，独立风格页，不另生成模板）
+    var downX = 0, downY = 0;
+    window.addEventListener('mousedown', function(e) { downX = e.clientX; downY = e.clientY; });
+    window.addEventListener('mouseup', function(e) {
+      if (Math.abs(e.clientX - downX) > 6 || Math.abs(e.clientY - downY) > 6) return;
+      if (hovered && hovered.en !== undefined) {
+        var target = STYLE_FILES[hovered.en];
+        if (target) { window.location.href = target; }
+      }
+    });
+
+    function pickHover() {
+      var best = null, bestDist = 1e9;
+      for (var k = 0; k < hoverItems.length; k++) {
+        var it = hoverItems[k];
+        var cW = it.label.getWorldPosition(_v1);
+        var oW = it.orb.getWorldPosition(_v2);
+        var cS = toScreen(cW);
+        var oS = toScreen(oW);
+        if (cS.behind && oS.behind) continue;
+        // 文字阈值
+        var tTop = cW.clone().add(camUp.clone().multiplyScalar(it.label.scale.y * 0.5));
+        var tS = toScreen(tTop);
+        var tPixH = Math.hypot(tS.x - cS.x, tS.y - cS.y);
+        var textThresh = Math.max(tPixH * 0.9, 20);
+        // 星球阈值
+        var oTop = oW.clone().add(camUp.clone().multiplyScalar(it.pSize * 1.9 * 0.5));
+        var oTS = toScreen(oTop);
+        var oPixR = Math.hypot(oTS.x - oS.x, oTS.y - oS.y);
+        var orbThresh = Math.max(oPixR * 1.6, 22);
+        var dT = Math.hypot(mousePx.x - cS.x, mousePx.y - cS.y);
+        var dO = Math.hypot(mousePx.x - oS.x, mousePx.y - oS.y);
+        var near = (!cS.behind && dT < textThresh) || (!oS.behind && dO < orbThresh);
+        if (near) {
+          var dmin = Math.min(dT, dO);
+          if (dmin < bestDist) { bestDist = dmin; best = it; }
+        }
+      }
+      return best;
+    }
+
+    // ------------------------------------------------------------------
+    // 动画循环
+    // ------------------------------------------------------------------
+    var clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      var dt = clock.getDelta();
+
+      // 太阳：缓慢自转 + 呼吸
+      sunGroup.rotation.y += 0.0009;
+      var pulse = 1 + Math.sin(Date.now() * 0.0015) * 0.05;
+      corona.scale.set(160 * pulse, 160 * pulse, 1);
+      mid.scale.set(92 * pulse, 92 * pulse, 1);
+
+      // 行星公转
+      for (var k = 0; k < hoverItems.length; k++) {
+        var it = hoverItems[k];
+        if (!it.pivot.userData.paused) {
+          it.pivot.rotation.y += it.pivot.userData.speed * dt * 60;
+        }
+      }
+
+      // 悬停放大 / 复位
+      var best = pickHover();
+      if (best !== hovered) {
+        if (hovered) {
+          hovered.wrap.scale.set(1, 1, 1);
+          hovered.pivot.userData.paused = false;
+        }
+        hovered = best;
+        if (hovered) {
+          hovered.wrap.scale.set(HOVER_SCALE, HOVER_SCALE, HOVER_SCALE);
+          hovered.pivot.userData.paused = true;
+          document.body.style.cursor = (STYLE_FILES[hovered.en] ? 'pointer' : 'default');
+        } else {
+          document.body.style.cursor = 'default';
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // ------------------------------------------------------------------
+    // 加载 / 自适应
+    // ------------------------------------------------------------------
+    function hideLoading() {
+      var el = document.getElementById('loading');
+      el.classList.add('hidden');
+      setTimeout(function(){ el.style.display = 'none'; }, 1300);
+    }
+    window.addEventListener('load', function() {
+      setTimeout(hideLoading, 900);
+      setTimeout(function(){ if (document.getElementById('loading').style.display !== 'none') hideLoading(); }, 3000);
+    });
+    window.addEventListener('resize', function() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+  <script>
+    /* 风格搜索栏：搜到风格相关文字即列出选项，点击进入该风格独立页；未更新则提示 */
+    (function(){
+      var input = document.getElementById('search-input');
+      var box = document.getElementById('search-results');
+      var toast = document.getElementById('toast');
+      var toastTimer = null;
+      function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+      function showToast(msg){ toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600); }
+      var FLAT = [];
+      for (var cid in GENRE_TREE) {
+        var cat = GENRE_TREE[cid];
+        for (var i=0;i<cat.subs.length;i++){
+          var sub = cat.subs[i];
+          for (var k=0;k<sub.styles.length;k++){
+            var st = sub.styles[k];
+            FLAT.push({ catZh: cat.zh, subZh: sub.zh, zh: st[0], en: st[1] });
+          }
+        }
+      }
+      function norm(s){ return (s||'').toLowerCase(); }
+      function search(q){
+        q = norm(q).trim(); if(!q) return [];
+        var out=[];
+        for (var i=0;i<FLAT.length;i++){
+          var f=FLAT[i];
+          var hay = norm(f.zh+' '+f.en+' '+f.subZh+' '+f.catZh);
+          if (hay.indexOf(q)!==-1){ out.push(f); if(out.length>=20) break; }
+        }
+        return out;
+      }
+      function render(list){
+        if(!list.length){ box.innerHTML='<div class="search-empty">未找到相关风格</div>'; return; }
+        var html='';
+        for (var i=0;i<list.length;i++){
+          var f=list[i];
+          var updated = STYLE_FILES && STYLE_FILES[f.en];
+          html += '<div class="search-item" data-en="'+esc(f.en)+'" data-zh="'+esc(f.zh)+'">'
+                + '<div class="si-name">'+esc(f.zh)+'<span class="en">'+esc(f.en)+'</span>'
+                + (updated?'<span class="si-tag si-updated">● 已更新</span>':'<span class="si-tag si-pending">○ 未更新</span>')
+                + '</div>'
+                + '<div class="si-crumb">'+esc(f.catZh)+' › '+esc(f.subZh)+'</div>'
+                + '</div>';
+        }
+        box.innerHTML = html;
+      }
+      input.addEventListener('input', function(){ render(search(input.value)); box.classList.add('show'); });
+      input.addEventListener('focus', function(){ if(input.value){ render(search(input.value)); box.classList.add('show'); } });
+      document.addEventListener('click', function(e){ if(!e.target.closest('.search-wrap')) box.classList.remove('show'); });
+      box.addEventListener('click', function(e){
+        var item = e.target.closest('.search-item'); if(!item) return;
+        var en = item.getAttribute('data-en');
+        var target = STYLE_FILES && STYLE_FILES[en];
+        if (target) { window.location.href = target; }
+        else { showToast('「'+item.getAttribute('data-zh')+'」尚未更新，敬请期待'); }
+        box.classList.remove('show');
+      });
+    })();
+  </script>
+  <script src="songs.js"></script>
+  <script src="global-player.js"></script>
+
+</body>
+</html>

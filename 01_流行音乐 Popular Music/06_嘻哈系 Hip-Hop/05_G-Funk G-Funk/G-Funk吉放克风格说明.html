@@ -1,0 +1,998 @@
+<!--
+  G-Funk / 吉放克 风格说明页（静态单文件）
+  风格归属：流行音乐 → 嘻哈系 → G-Funk
+  试听音频：gf1.mp3（94 BPM · Bb 大调 / Cruise）、gf2.mp3（95 BPM · Eb 小调 / West Side Slow Bounce），均由 AI 生成
+  配置说明：./site_meta.json 控制页脚「由什么 AI 音乐网站制作」，修改它即可，无需动 HTML
+  使用方式：本地由 serve.py 预览，或随风格文件夹一起上传静态托管
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>G-Funk · 西海岸放克嘻哈 | 风格档案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#160427;
+    --bg2:#25083f;
+    --panel:rgba(46,12,78,.55);
+    --panel-bd:rgba(255,90,200,.22);
+    --ink:#f4ecff;
+    --ink-dim:#b9a8d6;
+    --purple:#a64dff;
+    --magenta:#ff2e88;
+    --gold:#ffce5c;
+    --cyan:#38f9d7;
+    --glow:0 0 24px rgba(255,46,136,.45);
+    --r:18px;
+    --maxw:1180px;
+    --en:'Orbitron','Rajdhani',system-ui,sans-serif;
+    --en2:'Rajdhani',system-ui,sans-serif;
+    --cn:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--cn);
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.75;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+  /* ===== NAV ===== */
+  nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:linear-gradient(180deg,rgba(22,4,39,.92),rgba(22,4,39,.55));
+    border-bottom:1px solid rgba(255,90,200,.18);
+  }
+  nav .wrap{display:flex;align-items:center;gap:14px;height:60px;flex-wrap:wrap}
+  .brand{font-family:var(--en);font-weight:900;letter-spacing:2px;font-size:18px;
+    background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  nav .links{display:flex;gap:13px;margin-left:auto;flex-wrap:wrap;font-size:13.5px;color:var(--ink-dim)}
+  nav .links a:hover{color:var(--gold)}
+
+  /* ===== HERO ===== */
+  .hero{position:relative;min-height:88vh;display:flex;align-items:center;overflow:hidden}
+  .hero .sky{position:absolute;inset:0;
+    background:linear-gradient(180deg,#1a0433 0%,#3d0a5e 38%,#8a1466 64%,#ff2e88 82%,#ff8a3d 100%);}
+  .hero .sun{position:absolute;left:50%;bottom:18%;width:min(440px,72vw);aspect-ratio:1;
+    transform:translateX(-50%);
+    border-radius:50%;
+    background:radial-gradient(circle at 50% 45%,#fff2b0 0%,#ffce5c 30%,#ff7b3d 60%,#ff2e88 100%);
+    box-shadow:0 0 120px 40px rgba(255,140,80,.55);
+    -webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 22px);
+            mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 22px);
+    animation:sunpulse 6s ease-in-out infinite;}
+  @keyframes sunpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+  .hero .grid{position:absolute;left:-25%;right:-25%;bottom:-2%;height:46%;
+    background-image:linear-gradient(rgba(56,249,215,.5) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(56,249,215,.5) 1px,transparent 1px);
+    background-size:60px 60px;
+    transform:perspective(420px) rotateX(72deg);
+    transform-origin:bottom;
+    -webkit-mask:linear-gradient(180deg,transparent,#000 60%);
+            mask:linear-gradient(180deg,transparent,#000 60%);
+    animation:gridmove 5s linear infinite;}
+  @keyframes gridmove{from{background-position:0 0}to{background-position:0 60px}}
+  .hero .veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,transparent 40%,rgba(12,2,24,.7) 100%)}
+  .hero .content{position:relative;z-index:3;text-align:center;width:100%;padding:0 20px}
+  .hero .kicker{font-family:var(--en2);letter-spacing:6px;color:var(--cyan);font-size:14px;text-transform:uppercase}
+  .hero h1{font-family:var(--en);font-weight:900;font-size:clamp(54px,13vw,150px);line-height:.92;margin:10px 0;
+    background:linear-gradient(180deg,#fff,#ffce5c 55%,#ff2e88);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 60px rgba(255,46,136,.35);letter-spacing:2px}
+  .hero .hero-meta{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .hero .zh{font-size:clamp(18px,3.5vw,28px);font-weight:700;color:#fff;letter-spacing:3px;
+    text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 36px rgba(0,0,0,.8);
+    padding:10px 22px;border-radius:999px;background:rgba(10,2,20,.82);border:2px solid rgba(255,206,92,.55);
+    backdrop-filter:blur(6px);display:inline-block}
+  .hero .tag{display:inline-block;padding:9px 22px;border:2px solid rgba(255,206,92,.5);border-radius:999px;
+    background:rgba(10,2,20,.82);color:#fff;font-size:14px;letter-spacing:1.5px;
+    text-shadow:0 2px 6px rgba(0,0,0,.9);box-shadow:0 0 24px rgba(255,46,136,.25)}
+  .hero .scroll{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;
+    color:var(--ink-dim);font-size:12px;letter-spacing:2px;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+  /* ===== SECTION ===== */
+  section{padding:74px 0;position:relative}
+  .sec-head{margin-bottom:38px;text-align:center}
+  .sec-head .en{font-family:var(--en);font-weight:700;letter-spacing:4px;font-size:13px;color:var(--cyan);text-transform:uppercase}
+  .sec-head h2{font-size:clamp(28px,5vw,44px);font-weight:700;margin-top:6px;
+    background:linear-gradient(90deg,#fff,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sec-head p{color:var(--ink-dim);max-width:680px;margin:12px auto 0;font-size:15px}
+
+  /* lead card */
+  .lead{display:grid;grid-template-columns:1.3fr .9fr;gap:24px;align-items:stretch}
+  .lead .card{background:var(--panel);border:1px solid var(--panel-bd);border-radius:var(--r);padding:30px;backdrop-filter:blur(8px)}
+  .lead .card h3{font-family:var(--en2);color:var(--gold);letter-spacing:2px;font-size:15px;margin-bottom:10px}
+  .lead .card p{color:var(--ink);font-size:15.5px}
+  .lead .coords{display:flex;flex-direction:column;gap:14px}
+  .coord{background:linear-gradient(135deg,rgba(166,77,255,.18),rgba(56,249,215,.12));
+    border:1px solid var(--panel-bd);border-radius:14px;padding:16px 18px}
+  .coord b{color:var(--gold);font-family:var(--en2);letter-spacing:1px}
+  .coord span{display:block;color:var(--ink-dim);font-size:13.5px;margin-top:3px}
+
+  /* timeline */
+  .tl{position:relative;max-width:860px;margin:0 auto;padding-left:28px}
+  .tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(180deg,var(--cyan),var(--magenta),var(--gold))}
+  .tl .item{position:relative;padding:0 0 30px 26px}
+  .tl .item::before{content:"";position:absolute;left:-26px;top:6px;width:14px;height:14px;border-radius:50%;
+    background:var(--magenta);box-shadow:0 0 14px var(--magenta)}
+  .tl .yr{font-family:var(--en);color:var(--cyan);font-weight:700;font-size:15px;letter-spacing:1px}
+  .tl .tt{font-weight:700;font-size:17px;margin:2px 0}
+  .tl .td{color:var(--ink-dim);font-size:14.5px}
+
+  /* feature grid */
+  .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .feat{background:var(--panel);border:1px solid var(--panel-bd);border-radius:var(--r);padding:24px;
+    transition:.3s;position:relative;overflow:hidden}
+  .feat:hover{transform:translateY(-5px);border-color:var(--magenta);box-shadow:var(--glow)}
+  .feat .ic{width:46px;height:46px;margin-bottom:14px}
+  .feat .ic svg{width:100%;height:100%}
+  .feat h4{font-size:17px;margin-bottom:4px}
+  .feat .en4{font-family:var(--en2);color:var(--cyan);font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+  .feat p{color:var(--ink-dim);font-size:14px;margin-top:8px}
+
+  /* keyword groups (sample / instrument / layer) */
+  .kwgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+  .kwcol{background:var(--panel);border:1px solid var(--panel-bd);border-radius:var(--r);padding:22px;backdrop-filter:blur(8px)}
+  .kwcol h3{font-family:var(--en2);color:var(--gold);letter-spacing:2px;font-size:15px;margin-bottom:16px;text-align:center}
+  .kwlist{display:flex;flex-direction:column;gap:9px}
+  .kw{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 13px;border-radius:10px;
+    background:linear-gradient(135deg,rgba(166,77,255,.14),rgba(56,249,215,.08));
+    border:1px solid rgba(255,255,255,.06);transition:.25s}
+  .kw:hover{border-color:var(--magenta);transform:translateX(3px)}
+  .kw .zh{font-size:14.5px;color:var(--ink);font-weight:500;white-space:nowrap}
+  .kw .en{font-family:var(--en2);font-size:12.5px;color:var(--cyan);text-align:right;letter-spacing:.3px}
+
+  /* brand / artist cards */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .pc{background:var(--panel);border:1px solid var(--panel-bd);border-radius:var(--r);padding:22px;transition:.3s}
+  .pc:hover{transform:translateY(-4px);box-shadow:var(--glow);border-color:var(--cyan)}
+  .pc .role{font-family:var(--en2);color:var(--gold);font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+  .pc h4{font-size:18px;margin:6px 0 8px}
+  .pc p{color:var(--ink-dim);font-size:14px}
+
+  /* classics list */
+  .classic{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .cl{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--panel-bd);
+    border-radius:14px;padding:16px 18px;transition:.3s}
+  .cl:hover{transform:translateX(5px);border-color:var(--magenta)}
+  .disc{flex:0 0 54px;width:54px;height:54px;border-radius:50%;
+    background:conic-gradient(from 0deg,var(--magenta),var(--purple),var(--cyan),var(--gold),var(--magenta));
+    position:relative;animation:spin 9s linear infinite}
+  .disc::after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--bg)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cl .meta b{font-size:15.5px}
+  .cl .meta span{display:block;color:var(--ink-dim);font-size:13px}
+
+  /* audio player */
+  .tracks{display:grid;gap:14px;max-width:760px;margin:0 auto}
+  .track{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--panel-bd);
+    border-radius:14px;padding:14px 18px}
+  .track .play{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:1px solid var(--cyan);
+    background:rgba(56,249,215,.08);color:var(--cyan);font-size:18px;cursor:pointer;transition:.25s;
+    display:flex;align-items:center;justify-content:center}
+  .track .play:hover{background:var(--cyan);color:#06121a;box-shadow:0 0 18px var(--cyan)}
+  .track .info{flex:1;min-width:0}
+  .track .tname{font-weight:700;font-size:15.5px}
+  .track .tsub{color:var(--ink-dim);font-size:12.5px}
+  .track .prog{flex:2;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;min-width:80px}
+  .track .bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:width .2s}
+  .track .time{flex:0 0 46px;text-align:right;color:var(--ink-dim);font-size:12px;font-variant-numeric:tabular-nums}
+  .track.missing{opacity:.6}
+  .track .missing-tag{color:var(--gold);font-size:11.5px}
+
+  /* prompt cards */
+  .prompt-card{background:var(--panel);border:1px solid var(--panel-bd);border-radius:var(--r);padding:24px;transition:.3s}
+  .prompt-card:hover{border-color:var(--cyan);box-shadow:var(--glow)}
+  .prompt-card .ph{font-family:var(--en2);color:var(--gold);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+  .prompt-card h4{font-size:17px;margin-bottom:10px}
+  .prompt-card .pcn{color:var(--ink-dim);font-size:14px;margin-bottom:14px}
+  .prompt-card pre{background:rgba(0,0,0,.32);border:1px solid rgba(56,249,215,.18);border-radius:12px;padding:14px 16px;overflow-x:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--cyan);line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .prompt-card .seed{margin-top:12px;color:var(--ink-dim);font-size:12.5px}
+  .prompt-card .seed b{color:var(--gold);font-family:var(--en2)}
+
+  /* footer */
+  footer{background:linear-gradient(180deg,transparent,rgba(0,0,0,.4));border-top:1px solid var(--panel-bd);
+    padding:46px 0 60px;text-align:center;color:var(--ink-dim);font-size:13.5px}
+  footer .disc-box{max-width:720px;margin:0 auto 20px;padding:18px 22px;border:1px dashed var(--panel-bd);
+    border-radius:14px;background:rgba(255,46,136,.06)}
+  footer b{color:var(--gold)}
+
+  /* ===== 留言板 / 修改意见 ===== */
+  #board .board-wrap{max-width:840px;margin:0 auto}
+  #board .board-note{color:var(--ink-dim);font-size:13px;text-align:center;max-width:660px;margin:-12px auto 24px}
+  #board .board-note b{color:var(--gold)}
+  .board-form{background:var(--panel);border:1px solid var(--panel-bd);border-radius:var(--r);padding:22px 24px;margin-bottom:26px;backdrop-filter:blur(8px)}
+  .board-form .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .board-form .fld{flex:1;min-width:160px;display:flex;flex-direction:column;gap:6px}
+  .board-form label{font-size:12.5px;color:var(--ink-dim);letter-spacing:.5px}
+  .board-form input,.board-form select,.board-form textarea{width:100%;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:var(--ink);font-family:var(--cn);font-size:14px;padding:10px 12px;transition:.2s}
+  .board-form input:focus,.board-form select:focus,.board-form textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px rgba(56,249,215,.18)}
+  .board-form textarea{resize:vertical;min-height:92px;line-height:1.6}
+  .board-form .actions{display:flex;align-items:center;gap:12px;margin-top:4px;flex-wrap:wrap}
+  .btn-sub{background:linear-gradient(90deg,var(--magenta),var(--purple));color:#fff;border:none;border-radius:999px;padding:11px 26px;font-size:14.5px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:.25s;box-shadow:0 0 18px rgba(255,46,136,.35)}
+  .btn-sub:hover{transform:translateY(-2px);box-shadow:0 0 26px rgba(255,46,136,.55)}
+  .btn-ghost{background:transparent;border:1px solid var(--panel-bd);color:var(--ink-dim);border-radius:999px;padding:10px 20px;font-size:13px;cursor:pointer;transition:.2s}
+  .btn-ghost:hover{color:var(--cyan);border-color:var(--cyan)}
+  .board-count{margin-left:auto;color:var(--ink-dim);font-size:13px;font-family:var(--en2);letter-spacing:1px}
+  .board-count b{color:var(--gold)}
+  .cmt-empty{text-align:center;color:var(--ink-dim);font-size:14px;padding:30px;background:var(--panel);border:1px dashed var(--panel-bd);border-radius:var(--r)}
+  .cmt{display:flex;gap:14px;background:var(--panel);border:1px solid var(--panel-bd);border-radius:14px;padding:16px 18px;margin-bottom:12px;transition:.3s}
+  .cmt:hover{border-color:var(--magenta)}
+  .cmt .av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:conic-gradient(from 0deg,var(--magenta),var(--purple),var(--cyan),var(--gold),var(--magenta));display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b0118;font-family:var(--en2)}
+  .cmt .body{flex:1;min-width:0}
+  .cmt .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cmt .nick{font-weight:700;font-size:14.5px}
+  .cmt .badge{font-size:11px;font-family:var(--en2);letter-spacing:.5px;padding:2px 9px;border-radius:999px;background:rgba(56,249,215,.14);color:var(--cyan);border:1px solid rgba(56,249,215,.3)}
+  .cmt .time{color:var(--ink-dim);font-size:12px}
+  .cmt .txt{margin-top:7px;font-size:14.5px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+  .cmt .del{margin-left:auto;background:none;border:none;color:var(--ink-dim);cursor:pointer;font-size:13px;transition:.2s}
+  .cmt .del:hover{color:var(--magenta)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(28px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:760px){
+    .lead{grid-template-columns:1fr}
+    nav .links{display:none}
+  }
+  #yours .spectrum{display:block;width:100%;height:104px;margin:18px auto 26px;
+    background:radial-gradient(130% 150% at 50% 0%,rgba(255,46,136,.14),rgba(0,0,0,0) 72%);
+    border:1px solid rgba(255,90,200,.22);border-radius:14px;touch-action:none}
+</style>
+</head>
+<body>
+<script>try{sessionStorage.setItem('gp_from_level4_v1','1');}catch(e){}</script>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">G-FUNK</div>
+    <div class="links">
+      <a href="#about">定义</a>
+      <a href="#origin">起源</a>
+      <a href="#yours">AI 曲目</a>
+      <a href="#prompt">提示词</a>
+      <a href="#sound">声音特征</a>
+      <a href="#production">制作密码</a>
+      <a href="#keywords">乐器层</a>
+      <a href="#labels">厂牌</a>
+      <a href="#artists">艺人</a>
+      <a href="#classics">经典作品</a>
+      <a href="#milestones">里程碑</a>
+      <a href="#legacy">传承</a>
+      <a href="#glossary">术语</a>
+      <a href="#board">留言</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <div class="grid"></div>
+  <div class="veil"></div>
+  <div class="content">
+    <div class="kicker">West Coast Hip-Hop · 1990s</div>
+    <h1>G-FUNK</h1>
+    <div class="hero-meta">
+      <div class="zh">西海岸放克嘻哈 · 吉放克</div>
+      <div class="tag">慢速 · 迷幻 · 派对化 的紫日落之声</div>
+    </div>
+  </div>
+  <div class="scroll">向下滚动 ▾</div>
+</header>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">What is G-Funk</div>
+      <h2>一句话说明</h2>
+    </div>
+    <div class="lead reveal">
+      <div class="card">
+        <h3>说明 / IN A SENTENCE</h3>
+        <p><b>G-Funk</b>（吉放克）是 1990 年代美国<b>西海岸</b>嘻哈的一种<b>松弛、迷幻、派对化</b>的制作风格，由 <b>Dr. Dre</b> 在 1992 年《The Chronic》中确立，以慢速放克贝斯线、柔和合成器与慵懒人声为标志，把 George Clinton 的 P-Funk 哲学嫁接到嘻哈之上。</p>
+      </div>
+      <div class="coords">
+        <div class="coord"><b>听感坐标</b><span>慵懒 · 迷幻 · 旋律化 · 派对</span></div>
+        <div class="coord"><b>速度</b><span>约 90–100 BPM（比 Boom Bap 更慢）</span></div>
+        <div class="coord"><b>起源地</b><span>洛杉矶 / 康普顿 / 长滩</span></div>
+        <div class="coord"><b>巅峰期</b><span>1992–1996（Death Row 时代）</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="origin">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Roots & History</div>
+      <h2>起源与历史</h2>
+      <p>从 70 年代太空放克，到 90 年代西海岸统治排行榜——G-Funk 的血脉。</p>
+    </div>
+    <div class="tl reveal">
+      <div class="item">
+        <div class="yr">1970s</div>
+        <div class="tt">P-Funk 时代 — 放克哲学奠基</div>
+        <div class="td">George Clinton 与 Parliament-Funkadelic 把放克推向"太空放克"：厚重 bassline、talkbox、合成器与口号式合唱。这种自由、派对、超现实的哲学，成为 20 年后的采样矿藏。</div>
+      </div>
+      <div class="item">
+        <div class="yr">1980s</div>
+        <div class="tt">西岸放克根源萌芽</div>
+        <div class="td">东岸 Boom Bap 兴起的同时，西岸孕育自己的放克根基（Ice-T、Too Short、the D.O.C.）。Above the Law 等已开始把 P-Funk 音色用于嘻哈。</div>
+      </div>
+      <div class="item">
+        <div class="yr">1992</div>
+        <div class="tt">Dr. Dre《The Chronic》— G-Funk 正式命名</div>
+        <div class="td">Dre 把 P-Funk 采样放慢、加厚 synth pad、用 talkbox 与口哨，做出 laid-back、迷幻、派对化的西岸之声。G-Funk 登上主流并统治排行榜。</div>
+      </div>
+      <div class="item">
+        <div class="yr">1993</div>
+        <div class="tt">Snoop《Doggystyle》与全球风潮</div>
+        <div class="td">《Nuthin' but a 'G' Thang》把 G-Funk 推向全球，Snoop 的慵懒 flow 成为门面美学。</div>
+      </div>
+      <div class="item">
+        <div class="yr">1994–1996</div>
+        <div class="tt">Death Row 帝国与余波</div>
+        <div class="td">Warren G《Regulate》、2Pac《California Love》延续辉煌。此后 G-Funk 渐被 2000s 的 Crunk / Trap 取代，但其慢速、旋律化、派对化的基因深刻影响后世。</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="yours">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">AI-Generated G-Funk</div>
+      <h2 id="trackHead">2 首 AI 生成 G-Funk</h2>
+      <p>本页音频由 AI 生成，仅供风格科普与音乐教育参考。</p>
+    </div>
+    <canvas id="eq" class="spectrum"></canvas>
+    <script src="tracks.js"></script>
+    <div class="tracks reveal" id="tracks"></div>
+    <script>
+      (function(){
+        var T = window.STYLE_TRACKS || [];
+        var box = document.getElementById('tracks');
+        var head = document.getElementById('trackHead');
+        if(head) head.textContent = T.length + ' 首 AI 生成 G-Funk';
+        if(!T.length){ box.innerHTML = '<div class="cmt-empty">本页暂无可播放曲目。把 mp3 放入本文件夹，并在 tracks.js 里加一行即可。</div>'; return; }
+        T.forEach(function(t){
+          var d = document.createElement('div');
+          d.className = 'track';
+          d.dataset.src = './' + t.file;
+          d.innerHTML = '<button class="play">▶</button>'
+            + '<div class="info"><div class="tname">' + (t.name||t.file) + '</div><div class="tsub">' + (t.sub||'') + '</div></div>'
+            + '<div class="prog"><div class="bar"></div></div>'
+            + '<div class="time">0:00</div>'
+            + '<audio preload="none"></audio>';
+          box.appendChild(d);
+        });
+      })();
+    </script>
+  </div>
+</section>
+<section id="prompt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">AI Style Prompts</div>
+      <h2>AI 风格提示词</h2>
+      <p>每首 AI 曲提供中英文双版本生成描述：中文可直接用于中文音乐生成模型，英文可直接用于 ACE-Step / Suno / Udio 等国际模型。</p>
+    </div>
+    <div class="grid2 reveal">
+      <div class="prompt-card">
+        <div class="ph">Track 01 · Cruise.wav</div>
+        <h4>G-Funk · Cruise</h4>
+        <div class="pcn"><b>中文提示词 Chinese Prompt</b><br>1990 年代西海岸 G-Funk 纯器乐，速度约 95 BPM，慵懒且充满派对氛围；低音铺以厚重的 P-Funk 贝斯线，中频使用温暖的 Moog 合成器主旋，并加入 Talkbox 人声效果器作钩子；鼓组采用 808 混响军鼓与 open hi-hat，整体音色模拟模拟录音的暖糊感；中段留白后接入合成器琶音，参考 90 年代 Dr. Dre《The Chronic》的黄昏巡航听感。</div>
+        <div class="pcn" style="margin-top:18px"><b>英文提示词 English Prompt</b></div>
+        <pre>1990s West Coast G-Funk instrumental, 95 BPM, laid-back
+party vibe, deep P-Funk bassline, warm Moog synth lead,
+talkbox hook, 808 snare with long reverb, open hi-hats,
+open hi-hats, analog tape warmth, twilight cruise mood,
+Dr. Dre "The Chronic" reference</pre>
+        <div class="seed">seed: <b>19921215</b></div>
+      </div>
+      <div class="prompt-card">
+        <div class="ph">Track 02 · West Side Slow Bounce.wav</div>
+        <h4>G-Funk · West Side Slow Bounce</h4>
+        <div class="pcn"><b>中文提示词 Chinese Prompt</b><br>根源向 G-Funk 器乐，融入 George Clinton 式 P-Funk 太空放克采样质感；速度约 92 BPM，以 Slap 贝斯与口哨旋律为记忆点，鼓组强调 808 重击军鼓与蓬松的高帽；合成器 Pad 使用高共鸣滤波，低频保持低速巡航脉冲；整体听感油滑、阳光、适合 Lowrider 场景，避免人声演唱，突出放克律动。</div>
+        <div class="pcn" style="margin-top:18px"><b>英文提示词 English Prompt</b></div>
+        <pre>G-Funk instrumental rooted in P-Funk, George Clinton
+sample feel, 92 BPM, slap bass, catchy whistle melody,
+808 heavy snare, fluffy hi-hats, resonant synth pads,
+lowrider cruise low-end pulse, sunny West Coast vibe,
+no vocals, funk groove focus, slippery analog texture</pre>
+        <div class="seed">seed: <b>19940705</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="sound">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Sound Signature</div>
+      <h2>声音特征</h2>
+      <p>七枚声音指纹，拼出 G-Funk 的辨识度。</p>
+    </div>
+    <div class="grid3 reveal">
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#38f9d7" stroke-width="2.4"><path d="M4 30h6l4-16 6 30 5-22 4 12 5-8h10"/></svg></div>
+        <div class="en4">Slowed Tempo</div>
+        <h4>慢速律动</h4>
+        <p>约 90–100 BPM，比东岸 Boom Bap 更松弛，营造"低底盘轿车巡航"的慵懒感。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ff2e88" stroke-width="2.4"><path d="M6 34c4-10 8 6 12-4s8 4 12-6 8 8 12-2"/><circle cx="6" cy="34" r="2.5" fill="#ff2e88"/><circle cx="42" cy="28" r="2.5" fill="#ff2e88"/></svg></div>
+        <div class="en4">P-Funk Bassline</div>
+        <h4>放克贝斯线</h4>
+        <p>源自 Parliament-Funkadelic 的厚重、跳跃、旋律化 bass，常用合成器 bass 或 slap 贝斯采样。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#a64dff" stroke-width="2.4"><rect x="8" y="20" width="32" height="14" rx="3"/><circle cx="16" cy="27" r="2" fill="#a64dff"/><circle cx="24" cy="27" r="2" fill="#a64dff"/><circle cx="32" cy="27" r="2" fill="#a64dff"/><path d="M14 20V14M24 20V12M34 20V14"/></svg></div>
+        <div class="en4">Warm Synth Lead</div>
+        <h4>暖色合成主旋律</h4>
+        <p>暖色调模拟合成器（Mini-Moog 般）奏出夜曲式 melody，常带合唱 / 相位效果。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ffce5c" stroke-width="2.4"><rect x="10" y="14" width="14" height="20" rx="7"/><path d="M24 24h8a6 6 0 0 1 6 6v0"/><circle cx="17" cy="24" r="3" fill="#ffce5c"/></svg></div>
+        <div class="en4">Talkbox / Vocoder</div>
+        <h4>话盒人声</h4>
+        <p>人声经 talkbox 处理成"机械哼鸣"的旋律线（Zapp / Roger Troutman 标志），是 G-Funk 最易辨认的声响。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#38f9d7" stroke-width="2.4"><circle cx="24" cy="24" r="16"/><path d="M24 12v24M12 24h24M16 16l16 16M32 16L16 32"/></svg></div>
+        <div class="en4">Funk & Soul Samples</div>
+        <h4>放克与灵魂乐采样</h4>
+        <p>大量采样 70s 放克 / 灵魂乐老歌的鼓、bass、铜管与合唱，构成律动的骨架。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ff2e88" stroke-width="2.4"><path d="M8 30a8 8 0 0 1 16 0M24 30a8 8 0 0 1 16 0"/><circle cx="14" cy="22" r="2" fill="#ff2e88"/><circle cx="34" cy="22" r="2" fill="#ff2e88"/></svg></div>
+        <div class="en4">Party Vibe</div>
+        <h4>派对氛围</h4>
+        <p>口哨、笑声、对话片段、广播采样，营造街头 block party 的松弛与欢乐。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#a64dff" stroke-width="2.4"><path d="M24 6c-6 6-10 12-10 18a10 10 0 0 0 20 0c0-6-4-12-10-18Z"/><path d="M24 24v10"/></svg></div>
+        <div class="en4">West Coast Narrative</div>
+        <h4>西岸叙事</h4>
+        <p>歌词围绕洛杉矶、lowrider、帮派，但更偏 chill / 派对，而非东岸的硬核。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ffce5c" stroke-width="2.4"><path d="M6 32h36M10 32V20h8v12M22 32V16h6v16M32 32V22h6v10"/><path d="M6 38h36" stroke-dasharray="3 3"/></svg></div>
+        <div class="en4">Laid-back Groove</div>
+        <h4>慵懒律动</h4>
+        <p>整曲氛围松弛不焦躁，让人想摇下车窗、放慢车速——G-Funk 的灵魂所在。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="production">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Production Secrets</div>
+      <h2>制作密码</h2>
+      <p>G-Funk 不是"随便放克一下"——它的慵懒来自一群可被拆解的制作手法。</p>
+    </div>
+    <div class="grid3 reveal">
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#38f9d7" stroke-width="2.4"><path d="M6 28h10l4-14 6 26 5-18 4 10h7"/></svg></div>
+        <div class="en4">Slowed Sampling</div>
+        <h4>慢速采样降调</h4>
+        <p>把 70s 放克老歌整段放慢、降调，得到那种"时间被拉宽"的慵懒质感——G-Funk 的核心温度来源。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ffce5c" stroke-width="2.4"><rect x="10" y="14" width="14" height="20" rx="7"/><path d="M24 24h8a6 6 0 0 1 6 6"/><circle cx="17" cy="24" r="3" fill="#ffce5c"/></svg></div>
+        <div class="en4">Talkbox</div>
+        <h4>话盒人声</h4>
+        <p>Roger Troutman / Zapp 式的"机械哼鸣"主旋律线，经 talkbox 让乐器"唱"出人声，G-Funk 最易辨认的声响。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ff2e88" stroke-width="2.4"><path d="M8 30a8 8 0 0 1 16 0M24 30a8 8 0 0 1 16 0"/><circle cx="14" cy="22" r="2" fill="#ff2e88"/><circle cx="34" cy="22" r="2" fill="#ff2e88"/></svg></div>
+        <div class="en4">808 + Reverb Snare</div>
+        <h4>808 混响军鼓</h4>
+        <p>清脆、带长尾混响的军鼓（常源自 808/909 + 大空间 reverb），在慢拍里"砰"地炸开，是 G-Funk 的节拍标志。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#a64dff" stroke-width="2.4"><rect x="8" y="20" width="32" height="14" rx="3"/><circle cx="16" cy="27" r="2" fill="#a64dff"/><circle cx="24" cy="27" r="2" fill="#a64dff"/><circle cx="32" cy="27" r="2" fill="#a64dff"/><path d="M14 20V14M24 20V12M34 20V14"/></svg></div>
+        <div class="en4">Moog / Juno Bass</div>
+        <h4>暖色合成贝斯</h4>
+        <p>Mini-Moog、Juno 般的暖模拟音色奏出跳跃、厚重的 bassline，是 P-Funk 血脉在 G-Funk 里的延续。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#38f9d7" stroke-width="2.4"><path d="M10 30c6-12 22-12 28 0"/><path d="M14 24c4-6 16-6 20 0"/><circle cx="24" cy="30" r="2" fill="#38f9d7"/></svg></div>
+        <div class="en4">Synth Pad & Whistle</div>
+        <h4>合成 Pad 与口哨</h4>
+        <p>厚 synth pad 铺底营造迷幻空间，口哨 / 哼鸣 melody 在上方飘，构成"黄昏巡航"的层次。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ffce5c" stroke-width="2.4"><circle cx="16" cy="20" r="5"/><circle cx="32" cy="20" r="5"/><path d="M6 36c4-6 8 6 12 0s8 6 12 0 8 6 12 0"/></svg></div>
+        <div class="en4">Party Ambience</div>
+        <h4>派对环境采样</h4>
+        <p>笑声、对话、广播、街区喧闹被剪进曲子，把"block party"的松弛与欢乐焊进节拍里。</p>
+      </div>
+    </div>
+    <p class="reveal" style="text-align:center;color:var(--ink-dim);margin-top:26px;font-size:14.5px">本页用 AI 呈现了其中的<b style="color:var(--gold)">慢速律动、暖色贝斯与 talkbox 质感</b>——具体提示词见文末「AI 风格提示词」。</p>
+  </div>
+</section>
+<section id="keywords">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Instrument Layer Keywords</div>
+      <h2>乐器层 关键词</h2>
+      <p>G-Funk 常用的乐器音色，给音乐生成与制作参考（中英对照）。</p>
+    </div>
+    <div class="kwgrid reveal" style="max-width:560px;margin:0 auto">
+      <div class="kwcol">
+        <h3>乐器层 · Instruments</h3>
+        <div class="kwlist">
+          <div class="kw"><span class="zh">Moog 暖色贝斯</span><span class="en">Moog bass</span></div>
+          <div class="kw"><span class="zh">Juno 合成铺底</span><span class="en">Juno pads</span></div>
+          <div class="kw"><span class="zh">话盒人声合成</span><span class="en">Talkbox</span></div>
+          <div class="kw"><span class="zh">808 混响军鼓</span><span class="en">808 reverb snare</span></div>
+          <div class="kw"><span class="zh">Rhodes 电钢琴</span><span class="en">Rhodes piano</span></div>
+          <div class="kw"><span class="zh">Slap 贝斯</span><span class="en">Slap bass</span></div>
+          <div class="kw"><span class="zh">口哨旋律</span><span class="en">Whistle melody</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="labels">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Labels</div>
+      <h2>代表厂牌</h2>
+      <p>这些厂牌塑造并发行了 G-Funk 的黄金年代（仅作风格科普）。</p>
+    </div>
+    <div class="grid2 reveal">
+      <div class="pc"><div class="role">G-Funk Empire</div><h4>Death Row Records</h4><p>Dr. Dre 创立的 G-Funk 帝国，旗下 Snoop Dogg、2Pac、Tha Dogg Pound、Kurupt，定义了 1990s 西岸的声音与视觉。</p></div>
+      <div class="pc"><div class="role">The Chronic</div><h4>Priority Records</h4><p>发行了《The Chronic》与大量西海岸经典，是把 G-Funk 推向主流市场的关键厂牌。</p></div>
+      <div class="pc"><div class="role">Southern Funk</div><h4>No Limit Records</h4><p>Master P 的南方厂牌，放克味浓厚、制作密集（虽偏南方，却共享 G-Funk 的派对基因）。</p></div>
+      <div class="pc"><div class="role">N.W.A Roots</div><h4>Ruthless Records</h4><p>Eazy-E 创立，N.W.A 的根源厂牌，Above the Law 等贡献了早期 G-Funk 声响。</p></div>
+      <div class="pc"><div class="role">West Coast Legacy</div><h4>Aftermath / Def Jam West</h4><p>Dre 离开 Death Row 后创立 Aftermath，延续并进化西岸制作美学，影响 2000s 后世。</p></div>
+    </div>
+  </div>
+</section>
+<section id="artists">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Artists & Producers</div>
+      <h2>代表艺人与制作人</h2>
+      <p>把 G-Funk 写进音乐史的名字。</p>
+    </div>
+    <div class="grid2 reveal">
+      <div class="pc"><div class="role">Producer · 定义者</div><h4>Dr. Dre</h4><p>G-Funk 定义者与制作教父，《The Chronic》《2001》奠定整套声音语言，西海岸的制作标准。</p></div>
+      <div class="pc"><div class="role">Rapper · 门面</div><h4>Snoop Dogg</h4><p>G-Funk 的全球化门面，慵懒 flow 与 Doggystyle 美学，紫色与落日的活招牌。</p></div>
+      <div class="pc"><div class="role">Producer · Melodic</div><h4>Warren G</h4><p>《Regulate》之父，把 P-Funk 旋律化做到极致，G-Funk 最丝滑的一面。</p></div>
+      <div class="pc"><div class="role">Vocalist · Hook 之王</div><h4>Nate Dogg</h4><p>标志性的 talkbox 般合唱 hook，无数 G-Funk 金曲的"副歌之声"。</p></div>
+      <div class="pc"><div class="role">Rapper · 诗人</div><h4>Tupac Shakur</h4><p>西岸叙事诗人，《California Love》等把 G-Funk 推上文化顶点。</p></div>
+      <div class="pc"><div class="role">Producer · 华丽派</div><h4>DJ Quik</h4><p>另一支 G-Funk 派系，更放克、更华丽、更器乐化，自产自混的西岸匠人。</p></div>
+    </div>
+  </div>
+</section>
+<section id="classics">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Essential Tracks</div>
+      <h2>不可错过的经典作品</h2>
+      <p>入坑 G-Funk 的必听清单（风格科普，页面不播放原曲）。</p>
+    </div>
+    <div class="classic reveal">
+      <div class="disc"></div>
+      <div class="meta"><b>Nuthin' but a 'G' Thang</b><span>Dr. Dre ft. Snoop Dogg · 1992</span></div>
+      <div class="disc"></div>
+      <div class="meta"><b>Regulate</b><span>Warren G ft. Nate Dogg · 1994</span></div>
+      <div class="disc"></div>
+      <div class="meta"><b>Gin and Juice</b><span>Snoop Doggy Dogg · 1993</span></div>
+      <div class="disc"></div>
+      <div class="meta"><b>California Love</b><span>2Pac ft. Dr. Dre · 1995</span></div>
+      <div class="disc"></div>
+      <div class="meta"><b>Ain't No Fun</b><span>Dr. Dre ft. Snoop & Nate · 1993</span></div>
+      <div class="disc"></div>
+      <div class="meta"><b>Let Me Ride</b><span>Dr. Dre · 1993</span></div>
+    </div>
+  </div>
+</section>
+<section id="milestones">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Key Releases</div>
+      <h2>里程碑专辑</h2>
+      <p>把 G-Funk 写进排行榜的几年——一张按年份排的关键发行表。</p>
+    </div>
+    <div class="grid2 reveal">
+      <div class="pc"><div class="role">1992 · 命名之作</div><h4>The Chronic — Dr. Dre</h4><p>G-Funk 被正式命名、登上主流的奠基专辑，西海岸从此有了自己的声音语法。</p></div>
+      <div class="pc"><div class="role">1993 · 全球风潮</div><h4>Doggystyle — Snoop Dogg</h4><p>史上首周销量最高的 debut 之一，把 G-Funk 的慵懒美学推向全球年轻人。</p></div>
+      <div class="pc"><div class="role">1994 · 旋律巅峰</div><h4>Regulate…G Funk Era — Warren G</h4><p>把 P-Funk 旋律化做到极致的一张，丝滑、浪漫、派对化的 G-Funk 范本。</p></div>
+      <div class="pc"><div class="role">1995 · 文化顶点</div><h4>California Love — 2Pac ft. Dr. Dre</h4><p>东西岸和解般的西海岸颂歌，G-Funk 在主流文化中的最高光时刻。</p></div>
+      <div class="pc"><div class="role">1996 · 帝国余晖</div><h4>All Eyez on Me — 2Pac</h4><p>双碟巨作，G-Funk 黄金年代最后的华丽绽放，此后风格渐被 Trap 取代。</p></div>
+      <div class="pc"><div class="role">1993 · 西岸多元</div><h4>The Predator — Ice Cube</h4><p>在 G-Funk 浪潮中保持硬核叙事，展示西海岸不只是"派对"一种面孔。</p></div>
+    </div>
+  </div>
+</section>
+<section id="legacy">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Influence & Legacy</div>
+      <h2>影响与传承</h2>
+      <p>G-Funk 没有消失——它化进了后世嘻哈的慢速、旋律与紫金美学里。</p>
+    </div>
+    <div class="grid3 reveal">
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#38f9d7" stroke-width="2.4"><circle cx="24" cy="24" r="16"/><path d="M24 8v32M8 24h32" stroke-dasharray="2 4"/></svg></div>
+        <div class="en4">Kendrick Lamar</div>
+        <h4>西海岸叙事继承者</h4>
+        <p>《good kid, m.A.A.d city》里的 G-Funk 回响、Compton 叙事，是 Dre 衣钵的当代延续。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ff2e88" stroke-width="2.4"><path d="M10 34c4-10 8 6 12-4s8 4 12-6 8 8 6 4"/><circle cx="24" cy="24" r="3" fill="#ff2e88"/></svg></div>
+        <div class="en4">Tyler, the Creator</div>
+        <h4>放克复兴推手</h4>
+        <p>《Call Me If You Get Lost》《IGOR》把 G-Funk 的迷幻放克重新包装给 Z 世代。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#a64dff" stroke-width="2.4"><path d="M24 6v36M6 24h36"/><circle cx="24" cy="24" r="8"/></svg></div>
+        <div class="en4">West Coast Revival</div>
+        <h4>2010s 西岸复兴</h4>
+        <p>Vince Staples、Schoolboy Q、YG 等让慢速、旋律化、派对化的西海岸重新回到聚光灯。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ffce5c" stroke-width="2.4"><path d="M6 30h8l4-12 6 22 5-16 4 8h9"/></svg></div>
+        <div class="en4">Trap × G-Funk</div>
+        <h4>当代 Trap 里的基因</h4>
+        <p>今天许多 melodic trap 的"慢、旋律、氛围"骨架，都能追溯到 G-Funk 的 laid-back 哲学。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#38f9d7" stroke-width="2.4"><circle cx="24" cy="24" r="14"/><path d="M24 10v6M24 32v6M10 24h6M32 24h6"/></svg></div>
+        <div class="en4">Visual Aesthetic</div>
+        <h4>紫金美学延续</h4>
+        <p>落日紫、低底盘、运动服的视觉语言，从 Death Row 封面一路影响到今天的街头潮流。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#ff2e88" stroke-width="2.4"><circle cx="14" cy="24" r="6"/><circle cx="34" cy="24" r="6"/><path d="M20 24h8"/></svg></div>
+        <div class="en4">Global Cult</div>
+        <h4>全球崇拜</h4>
+        <p>日本、欧洲的"西海岸风格回潮"盛行，G-Funk 成为跨越国界的生活方式符号。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="glossary">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Glossary</div>
+      <h2>术语表</h2>
+      <p>G-Funk 圈子里的专属词——听懂它们，才算入了门。</p>
+    </div>
+    <div class="grid3 reveal">
+      <div class="feat"><div class="en4">G-Funk</div><h4>吉放克 / Ghetto Funk</h4><p>西海岸放克嘻哈的简称，字面即"街头放克"，由 Dr. Dre 在《The Chronic》确立。</p></div>
+      <div class="feat"><div class="en4">P-Funk</div><h4>放克教父之声</h4><p>Parliament-Funkadelic 的太空放克体系，是 G-Funk 采样与哲学的根本源头。</p></div>
+      <div class="feat"><div class="en4">Lowrider</div><h4>低底盘改装车</h4><p>西海岸墨西哥裔文化的改装轿车，缓慢巡航的形象是 G-Funk 视觉与律动的灵魂隐喻。</p></div>
+      <div class="feat"><div class="en4">Talkbox</div><h4>话盒</h4><p>让合成器"唱"出人声的机械装置，Zapp / Roger Troutman 的标志，G-Funk 最易辨识的声响。</p></div>
+      <div class="feat"><div class="en4">187</div><h4>加州谋杀条款</h4><p>源自加州刑法典第 187 条，被西海岸说唱当作街头俚语与身份符号频繁使用。</p></div>
+      <div class="feat"><div class="en4">C-Walk</div><h4>C 字舞步</h4><p>西海岸的帮派舞步（Crip Walk），后期演变为纯粹的街头炫技与节奏表达。</p></div>
+      <div class="feat"><div class="en4">West Coast</div><h4>西海岸</h4><p>泛指洛杉矶 / 康普顿 / 长滩等地，与东岸 Boom Bap 相对的嘻哈地理与美学阵营。</p></div>
+      <div class="feat"><div class="en4">Regulator</div><h4>Regulator 意象</h4><p>来自 Warren G《Regulate》的"维持秩序者"意象，成为 G-Funk 派对叙事的经典母题。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="board">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="en">Feedback Board</div>
+      <h2>留言板 · 修改意见</h2>
+      <p>看完这页，有想改的地方？留个言，下次迭代直接对照着改。</p>
+    </div>
+    <div class="board-wrap reveal">
+      <p class="board-note">欢迎留下修改意见，让这份 G-Funk 风格页更加完善。</p>
+      <form class="board-form" id="cmt-form" autocomplete="off">
+        <div class="row">
+          <div class="fld">
+            <label for="cmt-nick">昵称</label>
+            <input id="cmt-nick" maxlength="20" placeholder="如：小编 / 阿强 / 审稿人" />
+          </div>
+          <div class="fld">
+            <label for="cmt-type">意见类型</label>
+            <select id="cmt-type">
+              <option value="内容">内容 / 文案</option>
+              <option value="视觉">视觉 / 配色</option>
+              <option value="音乐">音乐 / 音频</option>
+              <option value="排版">排版 / 结构</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld">
+          <label for="cmt-text">修改意见</label>
+          <textarea id="cmt-text" maxlength="800" placeholder="例如：术语表可再补 1–2 个词；Hero 副标题字号再大一点；某个板块顺序想调换……"></textarea>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-sub">提交意见</button>
+          <button type="button" class="btn-ghost" id="cmt-export">导出 .txt</button>
+          <span class="board-count">共 <b id="cmt-num">0</b> 条</span>
+        </div>
+      </form>
+      <div id="cmt-list"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="disc-box">
+      <b>关于本页音频与内容</b><br>
+      <span id="generated-by">由 Suno AI 生成 · Generated with Suno AI</span><br>
+      本页所有音频由 AI 生成，非任何真人艺人的作品，仅用于<b>风格科普与音乐教育</b>。厂牌 / 艺人 / 经典作品仅作为音乐史科普与<b>风格参考</b>呈现，不代表播放其原曲。
+    </div>
+    <div>G-Funk · 西海岸放克嘻哈风格档案 &nbsp;|&nbsp; 抖音音乐推荐账号 &nbsp;|&nbsp; 图文风格页 v2</div>
+  </div>
+</footer>
+
+<script>
+  // 滚动入场
+  const io = new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // 自定义音频播放器
+  document.querySelectorAll('.track').forEach(tk=>{
+    const btn = tk.querySelector('.play');
+    const audio = tk.querySelector('audio');
+    const bar = tk.querySelector('.bar');
+    const timeEl = tk.querySelector('.time');
+    const src = tk.dataset.src;
+    let loaded=false;
+
+    function fmt(s){ if(!isFinite(s)) return '0:00'; const m=Math.floor(s/60); const ss=Math.floor(s%60); return m+':'+String(ss).padStart(2,'0'); }
+
+    function ensure(){
+      if(loaded) return true;
+      audio.src = src;
+      loaded = true;
+      audio.load();
+      return true;
+    }
+
+    audio.addEventListener('error', ()=>{
+      tk.classList.add('missing');
+      btn.disabled = true;
+      btn.textContent = '⚠';
+      timeEl.innerHTML = '<span class="missing-tag">待放入 '+src+'</span>';
+    });
+
+    btn.addEventListener('click', ()=>{
+      ensure();
+      if(tk.classList.contains('missing')) return;
+      if(audio.paused){
+        if(window.__ensureAudioCtx) window.__ensureAudioCtx();
+        // 暂停其他
+        document.querySelectorAll('.track audio').forEach(a=>{ if(a!==audio) a.pause(); });
+        document.querySelectorAll('.track').forEach(t=>{ if(t!==tk) t.querySelector('.play').textContent='▶'; });
+        audio.play().catch(()=>{});
+        btn.textContent='⏸';
+      }else{
+        audio.pause();
+        btn.textContent='▶';
+      }
+    });
+
+    audio.addEventListener('timeupdate', ()=>{
+      const p = audio.duration ? (audio.currentTime/audio.duration*100) : 0;
+      bar.style.width = p+'%';
+      timeEl.textContent = fmt(audio.currentTime)+' / '+fmt(audio.duration);
+    });
+    audio.addEventListener('ended', ()=>{ btn.textContent='▶'; bar.style.width='0%'; });
+  });
+
+  // 从 data/site_meta.json 读取"由什么 AI 音乐网站制作"，以后改 JSON 即可，无需改 HTML
+  fetch('./site_meta.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(meta => {
+      if (!meta || !meta.generated_by) return;
+      const el = document.getElementById('generated-by');
+      if (!el) return;
+      const zh = meta.generated_by.zh || meta.site_name || 'AI 音乐平台';
+      const en = meta.generated_by.en || '';
+      const url = meta.site_url;
+      const link = url
+        ? '<a href="' + url + '" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">' + zh + '</a>'
+        : '<span style="color:var(--gold)">' + zh + '</span>';
+      el.innerHTML = '由 ' + link + ' 生成' + (en ? ' · ' + en : '');
+    })
+    .catch(() => {});
+
+  // ===== 留言板 / 修改意见（本地存储，纯前端，可随页面上传） =====
+  (function(){
+    const KEY='gfunk_comments';
+    const listEl=document.getElementById('cmt-list');
+    const numEl=document.getElementById('cmt-num');
+    const form=document.getElementById('cmt-form');
+    const nickEl=document.getElementById('cmt-nick');
+    const typeEl=document.getElementById('cmt-type');
+    const textEl=document.getElementById('cmt-text');
+    const exportBtn=document.getElementById('cmt-export');
+    if(!listEl||!form) return;
+
+    let data=[];
+    try{ data=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ data=[]; }
+    if(!Array.isArray(data)) data=[];
+
+    function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+    function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function fmtTime(iso){
+      const d=new Date(iso), n=new Date(), p=x=>String(x).padStart(2,'0');
+      if(d.toDateString()===n.toDateString()) return '今天 '+p(d.getHours())+':'+p(d.getMinutes());
+      return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes());
+    }
+    function render(){
+      numEl.textContent=data.length;
+      if(!data.length){ listEl.innerHTML='<div class="cmt-empty">还没有留言。欢迎留下第一条修改意见 ✍️</div>'; return; }
+      listEl.innerHTML=data.map((c,i)=>{
+        const ini=(esc(c.nick||'匿名').charAt(0)||'?').toUpperCase();
+        return '<div class="cmt"><div class="av">'+ini+'</div>'
+          +'<div class="body"><div class="top">'
+          +'<span class="nick">'+esc(c.nick||'匿名')+'</span>'
+          +'<span class="badge">'+esc(c.type||'其他')+'</span>'
+          +'<span class="time">'+fmtTime(c.time)+'</span>'
+          +'<button class="del" data-i="'+i+'">删除</button>'
+          +'</div><div class="txt">'+esc(c.text)+'</div></div></div>';
+      }).join('');
+    }
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      const text=textEl.value.trim();
+      if(!text){ textEl.focus(); return; }
+      data.unshift({ nick:nickEl.value.trim()||'匿名', type:typeEl.value, text:text, time:new Date().toISOString() });
+      save(); render(); textEl.value='';
+    });
+    listEl.addEventListener('click',function(e){
+      const b=e.target.closest('.del'); if(!b) return;
+      const i=+b.dataset.i;
+      if(isNaN(i)) return;
+      data.splice(i,1); save(); render();
+    });
+    exportBtn.addEventListener('click',function(){
+      if(!data.length){ alert('暂无可导出的意见'); return; }
+      const lines=data.map(c=>'['+(c.type||'其他')+'] '+(c.nick||'匿名')+'  ('+new Date(c.time).toLocaleString()+')\n'+c.text+'\n').join('\n'+'-'.repeat(40)+'\n');
+      const blob=new Blob(['G-Funk 风格页 · 修改意见导出\n导出时间：'+new Date().toLocaleString()+'\n\n'+lines],{type:'text/plain;charset=utf-8'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='g-funk-修改意见-'+new Date().toISOString().slice(0,10)+'.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(a.href);
+    });
+    render();
+  })();
+  // ===== 频谱可视化（EQ 曲线随音乐跳动） =====
+  (function(){
+    var canvas=document.getElementById('eq'); if(!canvas) return;
+    var ctx=canvas.getContext('2d');
+    var AC=window.AudioContext||window.webkitAudioContext;
+    // 默认允许 WebAudio 可视化；file:// 下若浏览器把音频当跨域捕获导致无声/全 0，
+    // 会在运行时自动回退为合成动画（不静音原生播放），保证“一定有声音 + 尽量真实频谱”
+    var WEB_OK = !!AC;
+    var actx=null, analyser=null, data=null, BINS=64;
+    var connected={}, REAL_FAIL=false, dpr=Math.max(1,window.devicePixelRatio||1);
+    function size(){
+      var w=canvas.clientWidth||canvas.parentNode.clientWidth||600;
+      canvas.width=Math.round(w*dpr); canvas.height=Math.round(104*dpr);
+    }
+    function build(){
+      if(actx) return;
+      actx=new AC();
+      analyser=actx.createAnalyser();
+      analyser.fftSize=256; analyser.smoothingTimeConstant=0.82;
+      data=new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(actx.destination);
+    }
+    function ensureCtx(){ if(!WEB_OK) return; if(!actx) build(); if(actx && actx.state==='suspended') actx.resume(); }
+    window.__ensureAudioCtx = ensureCtx;
+    // 首次用户手势即恢复 AudioContext（'play' 事件不在点击手势栈内，浏览器会拒绝在其回调里 resume，导致全 0 不跳）
+    function onFirstGesture(){ try{ if(WEB_OK) build(); }catch(e){} if(actx && actx.state==='suspended'){ try{ actx.resume(); }catch(e){} } }
+    ['pointerdown','keydown','touchstart'].forEach(function(ev){ window.addEventListener(ev, onFirstGesture, {once:true, passive:true}); });
+    function ensureSource(audio){
+      if(!WEB_OK) return;
+      if(!actx) build();
+      if(actx.state==='suspended') actx.resume();
+      if(connected[audio.__id]) return;
+      try{
+        var src=actx.createMediaElementSource(audio);
+        src.connect(analyser);
+        audio.__src=src; connected[audio.__id]=true;
+      }catch(e){ REAL_FAIL=true; /* file:// 跨域限制：回退合成动画，不静音原生播放 */ }
+    }
+    function yv(v){ return canvas.height - (v/255)*canvas.height*0.9 - canvas.height*0.05; }
+    function baseline(){
+      var w=canvas.width,h=canvas.height;
+      ctx.clearRect(0,0,w,h);
+      ctx.beginPath(); ctx.moveTo(0,h*0.92); ctx.lineTo(w,h*0.92);
+      ctx.lineWidth=1.4*dpr; ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.stroke();
+    }
+    function anyPlaying(){
+      var as=document.querySelectorAll('.track audio');
+      for(var i=0;i<as.length;i++){ if(!as[i].paused && !as[i].ended) return true; }
+      return false;
+    }
+    function synthData(){
+      var arr=new Uint8Array(BINS), t=performance.now()/1000;
+      for(var i=0;i<BINS;i++){
+        var f=i/BINS;
+        var v=0.5+0.3*Math.sin(t*3+i*0.5)+0.2*Math.sin(t*5.3+i*1.1)+0.15*Math.sin(t*1.7+i*0.25);
+        v=Math.max(0,Math.min(1,v))*(1-f*0.45);
+        arr[i]=v*255;
+      }
+      return arr;
+    }
+    function draw(){
+      requestAnimationFrame(draw);
+      var w=canvas.width,h=canvas.height;
+      ctx.clearRect(0,0,w,h);
+      var arr, real = !!analyser && actx && actx.state==='running' && !REAL_FAIL;
+      if(real){
+        analyser.getByteFrequencyData(data); arr=data;
+        // file:// 被 taint 时 getByteFrequencyData 会返回全 0 → 视为失败，回退合成动画
+        var allZero=true;
+        for(var i=0;i<arr.length;i++){ if(arr[i]>0){ allZero=false; break; } }
+        if(anyPlaying() && allZero){ REAL_FAIL=true; real=false; }
+      }
+      if(!real){ if(!anyPlaying()){ baseline(); return; } arr=synthData(); }
+      var N=Math.min(BINS,arr.length), step=w/(N-1), xs=[],ys=[];
+      for(var i=0;i<N;i++){ xs.push(i*step); ys.push(yv(arr[i])); }
+      var g=ctx.createLinearGradient(0,0,0,h);
+      g.addColorStop(0,'rgba(255,46,136,.32)');
+      g.addColorStop(.6,'rgba(56,249,215,.12)');
+      g.addColorStop(1,'rgba(56,249,215,0)');
+      ctx.beginPath(); ctx.moveTo(0,h); ctx.lineTo(xs[0],ys[0]);
+      for(var i=1;i<N;i++){ var xc=(xs[i-1]+xs[i])/2, yc=(ys[i-1]+ys[i])/2; ctx.quadraticCurveTo(xs[i-1],ys[i-1],xc,yc); }
+      ctx.lineTo(xs[N-1],ys[N-1]); ctx.lineTo(w,h); ctx.closePath();
+      ctx.fillStyle=g; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(xs[0],ys[0]);
+      for(var i=1;i<N;i++){ var xc=(xs[i-1]+xs[i])/2, yc=(ys[i-1]+ys[i])/2; ctx.quadraticCurveTo(xs[i-1],ys[i-1],xc,yc); }
+      ctx.lineTo(xs[N-1],ys[N-1]);
+      ctx.lineWidth=1.6*dpr; ctx.strokeStyle='rgba(56,249,215,.95)'; ctx.lineJoin='round'; ctx.stroke();
+    }
+    document.querySelectorAll('.track audio').forEach(function(audio,i){
+      audio.__id=i;
+      audio.addEventListener('play',function(){ ensureSource(audio); });
+      // 在播放按钮 click 手势内即时连接 WebAudio（比异步 play 事件更稳，确保 AudioContext 在手势栈内 resume）
+      var tk=audio.closest('.track');
+      var btn=tk && tk.querySelector('.play');
+      if(btn) btn.addEventListener('click', function(){
+        try{ if(WEB_OK) build(); }catch(e){}
+        if(actx && actx.state==='suspended'){ try{ actx.resume(); }catch(e){} }
+        ensureSource(audio);
+      });
+    });
+    size(); window.addEventListener('resize',size); draw();
+  })();
+</script>
+  <script>
+    /* 轻度防盗：仅挡“随手党” —— 浏览器能播放的音频就无法 100% 阻止下载 */
+    (function(){
+      if(window.__l4prot) return; window.__l4prot = true;
+      function protect(a){ if(!a) return; try{ a.setAttribute('controlsList','nodownload'); a.removeAttribute('controls'); a.draggable=false; }catch(e){} }
+      function bind(el){ if(!el) return; try{
+        el.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+        el.addEventListener('dragstart',function(e){ e.preventDefault(); });
+        el.style.userSelect='none'; el.style.webkitUserDrag='none'; el.style.webkitUserSelect='none';
+      }catch(e){} }
+      document.querySelectorAll('.track').forEach(function(tk){ bind(tk); var a=tk.querySelector('audio'); protect(a); bind(a); });
+      document.querySelectorAll('audio').forEach(protect);
+    })();
+  </script>
+</body>
+</html>
